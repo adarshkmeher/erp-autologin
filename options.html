@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ERP Auto Login settings</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 15px; margin: 28px 0 8px; }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; }
+    input[type=text], input[type=password], input[type=email] { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+    .row { display: grid; grid-template-columns: 3fr 2fr auto; gap: 8px; margin-bottom: 6px; }
+    .hint { color: GrayText; font-size: 12px; margin: 4px 0 0; }
+    code { user-select: all; padding: 1px 4px; border: 1px solid GrayText; border-radius: 3px; }
+    button { font: inherit; padding: 5px 12px; cursor: pointer; }
+    #save { font-weight: 600; }
+    .actions { margin-top: 24px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #message { min-height: 1.5em; margin-top: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>IIT KGP ERP Auto Login</h1>
+
+  <label><input type="checkbox" id="enabled"> Log in automatically when the ERP login page opens</label>
+
+  <h2>ERP account</h2>
+  <label for="userId">Roll number / employee code</label>
+  <input type="text" id="userId" autocomplete="off" spellcheck="false">
+  <label for="password">ERP password</label>
+  <input type="password" id="password" autocomplete="off">
+
+  <h2>Security questions</h2>
+  <p class="hint">ERP asks one of your three questions at random. Enter each question as ERP words it (a distinctive part of it is enough) with its answer. Questions the extension meets without an answer are added here for you.</p>
+  <div id="qa"></div>
+  <button type="button" id="addQa">Add question</button>
+
+  <h2>Gmail (for the OTP)</h2>
+  <label for="clientId">Google OAuth client ID</label>
+  <input type="text" id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+  <p class="hint">Client type “Web application”, with this authorised redirect URI: <code id="redirect"></code></p>
+  <label for="gmailUser">Gmail address that receives the ERP OTP</label>
+  <input type="email" id="gmailUser" autocomplete="off">
+  <label for="gmailQuery">Gmail search that finds the OTP mail</label>
+  <input type="text" id="gmailQuery" autocomplete="off" spellcheck="false">
+
+  <div class="actions">
+    <button type="button" id="save">Save</button>
+    <button type="button" id="connect">Connect Gmail</button>
+    <button type="button" id="test">Find latest OTP mail</button>
+  </div>
+  <div id="message" role="status"></div>
+
+  <p class="hint">Everything here is stored unencrypted in this Chrome profile (chrome.storage.local) and is never sent anywhere except to erp.iitkgp.ac.in and Google.</p>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
