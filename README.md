@@ -12,10 +12,12 @@ from Gmail and presses **Log In**.
 2. The extension ID is fixed by the `key` in `manifest.json`:
    `imalkfgeaongekaakhljhfnmgpkikaab`.
 
-## Google OAuth client (one time)
+## Google OAuth client
 
 The extension reads the OTP mail through the Gmail API with the read-only scope
-`gmail.readonly`.
+`gmail.readonly`. A client ID is already built in (`DEFAULT_CLIENT_ID` in
+`otp.js`), so the steps below are only needed to use a different Google Cloud
+project. The Gmail address must be a test user of whichever project is used.
 
 1. In Google Cloud Console create a project and enable the **Gmail API**.
 2. Configure the OAuth consent screen (External, Testing) and add the Gmail
@@ -29,8 +31,7 @@ The extension reads the OTP mail through the Gmail API with the read-only scope
 ## Settings
 
 Click the extension's toolbar icon. Enter the roll number, ERP password, the
-three security questions with their answers, the OAuth client ID and the Gmail
-address, then **Save**, **Connect Gmail**, and **Find latest OTP mail** to check
+three security questions with their answers and the Gmail address, then **Save**, **Connect Gmail**, and **Find latest OTP mail** to check
 that the Gmail search finds an ERP OTP mail.
 
 ## How it behaves
