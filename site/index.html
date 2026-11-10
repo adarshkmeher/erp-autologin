@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IIT KGP ERP Auto Login</title>
+<link rel="icon" href="/favicon.png">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#1c2733;background:#fff}h1{font-size:26px;display:flex;align-items:center;gap:12px}h1 img{width:48px;height:48px}h2{font-size:19px;margin-top:28px}code{background:#eef2f6;padding:1px 5px;border-radius:4px}a{color:#2a6496}nav{margin-top:40px;padding-top:12px;border-top:1px solid #dde3ea;font-size:14px}nav a{margin-right:16px}</style>
+</head><body>
+<h1><img src="/logo.png" alt="">IIT KGP ERP Auto Login</h1>
+<p>IIT KGP ERP Auto Login is a Chrome extension that signs you in to the IIT Kharagpur ERP (<code>erp.iitkgp.ac.in</code>). It is an unofficial tool. IIT Kharagpur and the ERP team did not make it.</p>
+<h2>What it does</h2>
+<p>When the ERP login page opens, the extension fills your roll number, waits for the security question, fills your password and the matching answer, and presses <b>Get OTP</b>. It then reads the OTP from the ERP mail in your Gmail and presses <b>Log In</b>.</p>
+<h2>Why it asks for Gmail access</h2>
+<p>The ERP sends a one-time password (OTP) to your email for every sign-in. The extension asks for read-only Gmail access (<code>gmail.readonly</code>) only to find that OTP mail. It searches only for mail from the ERP sender with the subject "OTP for Sign In", reads the OTP from it, and types the OTP into the ERP login form. It does not read, store or send any other mail.</p>
+<h2>Where your data stays</h2>
+<p>Your ERP details and the Gmail access token stay in your own Chrome profile. The extension has no server. Read the <a href="/privacy">privacy policy</a> for details.</p>
+<nav><a href="/">Home</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></nav>
+</body></html>
