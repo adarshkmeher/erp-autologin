@@ -55,3 +55,8 @@ that the Gmail search finds an ERP OTP mail.
 ## Tests
 
     node --test otp.test.mjs vault.test.mjs
+
+## Chrome Web Store
+
+`tool/package.sh` runs the tests and builds `dist/erp-auto-login-<version>.zip`
+for upload. `store/LISTING.md` has the listing text and the steps before upload.
