@@ -48,10 +48,11 @@
     <button type="button" id="save">Save</button>
     <button type="button" id="connect">Connect Gmail</button>
     <button type="button" id="test">Find latest OTP mail</button>
+    <button type="button" id="reset" hidden>Clear saved ERP details</button>
   </div>
   <div id="message" role="status"></div>
 
-  <p class="hint">Everything here is stored unencrypted in this Chrome profile (chrome.storage.local) and is never sent anywhere except to erp.iitkgp.ac.in and Google.</p>
+  <p class="hint">Your roll number, password, security questions and answers, and Gmail address are stored encrypted (AES-GCM) in this Chrome profile. Nothing here is sent anywhere except to erp.iitkgp.ac.in and Google.</p>
 
   <script type="module" src="options.js"></script>
 </body>

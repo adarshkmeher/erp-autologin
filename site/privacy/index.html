@@ -5,7 +5,7 @@
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#1c2733;background:#fff}h1{font-size:26px;display:flex;align-items:center;gap:12px}h1 img{width:48px;height:48px}h2{font-size:19px;margin-top:28px}code{background:#eef2f6;padding:1px 5px;border-radius:4px}a{color:#2a6496}nav{margin-top:40px;padding-top:12px;border-top:1px solid #dde3ea;font-size:14px}nav a{margin-right:16px}</style>
 </head><body>
 <h1>Privacy policy: IIT KGP ERP Auto Login</h1>
-<p>Last updated: 10 November 2026</p>
+<p>Last updated: 14 November 2026</p>
 <p>IIT KGP ERP Auto Login ("the extension") is an unofficial Chrome extension. IIT Kharagpur and the ERP team did not make it.</p>
 <h2>Google user data the extension accesses</h2>
 <p>With your permission, the extension uses the Gmail API with the read-only scope <code>https://www.googleapis.com/auth/gmail.readonly</code>. It uses this access only to:</p>
@@ -25,7 +25,7 @@
 <p>IIT KGP ERP Auto Login's use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 <h2>Other data the extension stores</h2>
 <ul>
-<li>Your ERP roll number, ERP password, security questions and answers, Gmail address and settings. They are stored with <code>chrome.storage.local</code> in your Chrome profile on your computer. They are not encrypted and are not synced or sent anywhere except to the ERP login form.</li>
+<li>Your ERP roll number, ERP password, security questions and answers, Gmail address and settings. They are stored in your Chrome profile on your computer. The roll number, password, security questions and answers, and Gmail address are encrypted with AES-GCM (256-bit) before they are stored. The encryption key is kept in the extension's own storage and cannot be exported. This data is not synced. The ERP details go only to the ERP login form, and the Gmail address goes only to Google, to choose the account at Google sign-in.</li>
 <li>The Gmail access token, stored with <code>chrome.storage.session</code>. Chrome deletes it when the browser closes. The token expires after about one hour.</li>
 <li>The time of the last automatic login attempt, used to limit attempts to one every 2 minutes.</li>
 </ul>

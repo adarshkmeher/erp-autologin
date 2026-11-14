@@ -104,7 +104,7 @@
     if (match) return match.a;
     // Remember the question so the settings page can ask for its answer.
     if (!qa.some((item) => normalize(item.q || '') === wanted)) {
-      await chrome.storage.local.set({ qa: [...qa, { q: question, a: '' }] });
+      await send({ type: 'addQuestion', question });
     }
     throw new Stop(`No saved answer for "${question}". Add it in settings.`, { settings: true });
   }
@@ -162,10 +162,9 @@
     if (running) return;
     running = true;
     try {
-      const config = await chrome.storage.local.get([
-        'enabled', 'userId', 'password', 'qa', 'lastAttempt',
-      ]);
+      const config = await chrome.storage.local.get(['enabled', 'lastAttempt']);
       if (config.enabled === false) return;
+      Object.assign(config, await send({ type: 'credentials' }));
       if (!config.userId || !config.password) {
         throw new Stop('Not set up yet.', { settings: true });
       }

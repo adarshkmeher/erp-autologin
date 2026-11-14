@@ -1,4 +1,7 @@
 import { DEFAULT_CLIENT_ID, DEFAULT_QUERY, extractOtp, messageHeader, messageText } from './otp.js';
+import { browserVault } from './keystore.js';
+
+const vault = browserVault();
 
 const SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
 const GMAIL = 'https://gmail.googleapis.com/gmail/v1/users/me';
@@ -7,12 +10,15 @@ chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.runtime.openOptionsPage();
+  // Move plain-text data left by version 1.0.0 into the encrypted vault.
+  if (reason === 'update') vault.read().catch(() => {});
 });
 
 async function authorize(interactive) {
-  const saved = await chrome.storage.local.get(['clientId', 'gmailUser']);
+  const saved = await chrome.storage.local.get('clientId');
   const clientId = saved.clientId || DEFAULT_CLIENT_ID;
-  const gmailUser = saved.gmailUser;
+  // The address is only a login hint, so a vault that cannot be read is not fatal.
+  const { gmailUser } = await vault.read().catch(() => ({}));
 
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   url.searchParams.set('client_id', clientId.trim());
@@ -111,6 +117,16 @@ const handlers = {
     return true;
   },
   latestOtp: () => findOtp(0, [], true),
+  // Called by the login page: content scripts cannot reach the vault key.
+  credentials: async () => {
+    const { userId, password, qa } = await vault.read();
+    return { userId, password, qa };
+  },
+  addQuestion: ({ question }) => vault.update((secrets) => {
+    if (typeof question !== 'string' || !question.trim()) return null;
+    if (secrets.qa.some((item) => item.q === question)) return null;
+    return { ...secrets, qa: [...secrets.qa, { q: question, a: '' }] };
+  }),
   openOptions: async () => chrome.runtime.openOptionsPage(),
 };
 

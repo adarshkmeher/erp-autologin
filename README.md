@@ -43,9 +43,15 @@ that the Gmail search finds an ERP OTP mail.
   the settings page for you to answer.
 - Untick the checkbox in settings to switch it off (for example before logging
   out, since the logout lands on the login page).
-- Credentials are stored unencrypted in `chrome.storage.local` of this Chrome
+- The roll number, password, security questions and answers, and Gmail address
+  are sealed with AES-GCM before they go into `chrome.storage.local`
+  (`vault.js`). The key is a non-extractable WebCrypto key in the extension's
+  IndexedDB (`keystore.js`). Plain-text data from version 1.0.0 is moved into
+  the vault on first read. Content scripts cannot reach the key, so the login
+  page asks the background worker for the details. Settings stay in plain
+  `chrome.storage.local` of this Chrome
   profile.
 
 ## Tests
 
-    node --test otp.test.mjs
+    node --test otp.test.mjs vault.test.mjs
