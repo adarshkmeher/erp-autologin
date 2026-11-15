@@ -2,7 +2,8 @@
 // so they can be run under node for tests.
 
 export const DEFAULT_QUERY = 'from:erpkgp@adm.iitkgp.ac.in subject:"OTP for Sign In"';
-// Not a secret: the implicit OAuth flow uses the client ID only.
+// The extension's own OAuth client. Not a secret: the implicit OAuth flow uses
+// the client ID only. Users never see or change it.
 export const DEFAULT_CLIENT_ID = '991394530096-hg1jkjaofr360c4h78ra0r0p0as2sn3d.apps.googleusercontent.com';
 
 function decodeBase64Url(data) {

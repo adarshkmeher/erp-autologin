@@ -1,10 +1,8 @@
-import { DEFAULT_CLIENT_ID, DEFAULT_QUERY } from './otp.js';
 import { browserVault } from './keystore.js';
 import { applyQaEdits } from './learn.js';
 
 const byId = (id) => document.getElementById(id);
 const vault = browserVault();
-const PLAIN_TEXT = ['clientId', 'gmailQuery'];
 const ERP_QUESTIONS = 3;
 
 function say(text) {
@@ -94,7 +92,7 @@ function setLoaded(ok) {
 }
 
 async function load() {
-  const config = await chrome.storage.local.get(['enabled', ...PLAIN_TEXT]);
+  const config = await chrome.storage.local.get('enabled');
   let secrets = { userId: '', password: '', qa: [], gmailUser: '' };
   let ok = true;
   try {
@@ -107,9 +105,6 @@ async function load() {
   byId('enabled').checked = config.enabled !== false;
   render(secrets, config.enabled !== false);
   if (!dirty) {
-    PLAIN_TEXT.forEach((key) => { byId(key).value = config[key] || ''; });
-    if (!config.gmailQuery) byId('gmailQuery').value = DEFAULT_QUERY;
-    if (!config.clientId) byId('clientId').value = DEFAULT_CLIENT_ID;
     byId('userId').value = secrets.userId;
     byId('password').value = secrets.password;
     byId('qa').replaceChildren();
@@ -117,15 +112,11 @@ async function load() {
     qa.forEach(addQaRow);
     shown = { userId: secrets.userId, password: secrets.password, qa: readQa() };
   }
-  byId('redirect').textContent = chrome.identity.getRedirectURL();
   setLoaded(ok);
 }
 
 async function save() {
   if (!loaded) throw new Error('The saved ERP details are not loaded, so saving now could erase them.');
-  const config = {};
-  PLAIN_TEXT.forEach((key) => { config[key] = byId(key).value.trim(); });
-  await chrome.storage.local.set(config);
   const edited = {
     userId: byId('userId').value.trim(),
     password: byId('password').value,
@@ -188,7 +179,7 @@ async function connectGmail() {
     await load();
     say('');
   } catch (err) {
-    say(`Could not connect Gmail: ${err.message}`);
+    say(`Google sign-in failed: ${err.message}`);
   }
 }
 byId('connect').addEventListener('click', connectGmail);
@@ -200,7 +191,7 @@ byId('test').addEventListener('click', async () => {
     const found = await ask('latestOtp');
     say(found
       ? `Found OTP ${found.otp}\nFrom: ${found.from}\nSubject: ${found.subject}\nReceived: ${new Date(found.received).toLocaleString()}`
-      : 'The search matched no mail containing an OTP. Check the Gmail search above.');
+      : 'The search matched no mail containing an OTP. Make sure ERP OTP mail reaches this Gmail account.');
   } catch (err) {
     say(`Gmail search failed: ${err.message}`);
   }

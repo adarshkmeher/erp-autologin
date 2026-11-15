@@ -102,7 +102,7 @@
       button.addEventListener('click', onClick);
       actions.appendChild(button);
     };
-    if (connect) addButton('Connect Gmail', connectGmail, true);
+    if (connect) addButton('Sign in with Google', connectGmail, true);
     if (retry) addButton('Try again', () => run(true), !connect);
     if (settings) addButton('Settings', () => chrome.runtime.sendMessage({ type: 'openOptions' }));
   }
@@ -113,7 +113,7 @@
       const address = await send({ type: 'connect' });
       status(`All set${address ? `, ${address} connected` : ''}. Next time ERP signs you in by itself.`, { ok: true });
     } catch (err) {
-      status(`Could not connect Gmail: ${err.message}`, { error: true, connect: true, settings: true });
+      status(`Google sign-in failed: ${err.message}`, { error: true, connect: true, settings: true });
     }
   }
 
@@ -300,7 +300,7 @@
       await send({ type: 'learn', seen });
       const { hasGmail } = await send({ type: 'credentials' });
       if (hasGmail) status('Saved. Type this OTP yourself; from next time it is automatic.', { ok: true });
-      else status('Saved. Type this OTP yourself, then connect Gmail to finish setup.', { ok: true, connect: true });
+      else status('Saved. Type this OTP yourself, then sign in with Google to finish setup.', { ok: true, connect: true });
     } catch (err) {
       status(`Could not save the details: ${err.message}`, { error: true, settings: true });
     }

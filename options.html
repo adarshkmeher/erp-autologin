@@ -102,7 +102,6 @@
     .row { display: grid; grid-template-columns: 3fr 2fr auto; gap: 8px; margin-bottom: 8px; }
     .row button { font: inherit; font-size: 18px; line-height: 1; width: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
     .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
-    code { user-select: all; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--bg); word-break: break-all; }
     .adv-actions { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .danger { color: var(--danger); }
     @media (max-width: 480px) {
@@ -148,10 +147,10 @@
     <div class="step" id="stepGmail">
       <div class="badge"><b>2</b></div>
       <div class="step-body">
-        <h3>Connect Gmail</h3>
+        <h3>Sign in with Google</h3>
         <p id="gmailState">So the OTP is read for you. Read-only, ERP mail only.</p>
         <div class="actions">
-          <button type="button" class="button primary" id="connect">Connect Gmail</button>
+          <button type="button" class="button primary" id="connect">Sign in with Google</button>
           <button type="button" class="link" id="switchAccount">Switch account</button>
         </div>
       </div>
@@ -172,16 +171,9 @@
       <div id="qa"></div>
       <button type="button" class="link" id="addQa">+ Add question</button>
 
-      <h4>Gmail</h4>
-      <label for="gmailQuery">Search that finds the OTP mail</label>
-      <input type="text" id="gmailQuery" autocomplete="off" spellcheck="false">
-      <label for="clientId">Google OAuth client ID</label>
-      <input type="text" id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-      <p class="hint">Web application client with redirect URI <code id="redirect"></code></p>
-
       <div class="adv-actions">
         <button type="button" class="button primary" id="save">Save</button>
-        <button type="button" class="button quiet" id="test">Test Gmail</button>
+        <button type="button" class="button quiet" id="test">Check OTP mail</button>
         <button type="button" class="link danger" id="reset">Clear saved ERP details</button>
       </div>
     </div>

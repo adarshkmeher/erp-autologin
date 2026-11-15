@@ -13,17 +13,17 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.runtime.openOptionsPage();
   // Move plain-text data left by version 1.0.0 into the encrypted vault.
   if (reason === 'update') vault.read().catch(() => {});
+  // The OAuth client and the Gmail search are built in since version 1.4.0.
+  if (reason === 'update') chrome.storage.local.remove(['clientId', 'gmailQuery']);
 });
 
 // chooseAccount: show Google's account picker instead of the saved address.
 async function authorize(interactive, chooseAccount = false) {
-  const saved = await chrome.storage.local.get('clientId');
-  const clientId = saved.clientId || DEFAULT_CLIENT_ID;
   // The address is only a login hint, so a vault that cannot be read is not fatal.
   const { gmailUser } = await vault.read().catch(() => ({}));
 
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  url.searchParams.set('client_id', clientId.trim());
+  url.searchParams.set('client_id', DEFAULT_CLIENT_ID);
   url.searchParams.set('response_type', 'token');
   url.searchParams.set('redirect_uri', chrome.identity.getRedirectURL());
   url.searchParams.set('scope', SCOPE);
@@ -77,8 +77,7 @@ async function gmailGet(path, allowInteractive, retried = false) {
 const CLOCK_SLACK_MS = 5 * 60 * 1000;
 
 async function matchingIds(extraQuery, allowInteractive) {
-  const { gmailQuery } = await chrome.storage.local.get('gmailQuery');
-  const q = `${(gmailQuery || DEFAULT_QUERY).trim()} ${extraQuery}`.trim();
+  const q = `${DEFAULT_QUERY} ${extraQuery}`.trim();
   const list = await gmailGet(`messages?maxResults=20&q=${encodeURIComponent(q)}`, allowInteractive);
   return (list.messages || []).map((m) => m.id);
 }
@@ -114,7 +113,7 @@ const handlers = {
   snapshot: () => matchingIds('newer_than:1d', true),
   checkOtp: ({ since, known }) => findOtp(since, Array.isArray(known) ? known : [], false),
   // Called from the settings page.
-  // Also used by the login page's "Connect Gmail" button. Saves the address
+  // Also used by the login page's "Sign in with Google" button. Saves the address
   // Google signed in with, so the user never types it.
   connect: async () => {
     await chrome.storage.session.remove('token');
