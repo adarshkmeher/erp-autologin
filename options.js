@@ -20,7 +20,7 @@ function addQaRow(item = { q: '', a: '' }) {
   const a = Object.assign(document.createElement('input'), {
     type: 'password', placeholder: 'Answer', value: item.a, autocomplete: 'off',
   });
-  const remove = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Remove' });
+  const remove = Object.assign(document.createElement('button'), { type: 'button', textContent: '×', title: 'Remove question' });
   remove.addEventListener('click', () => { row.remove(); dirty = true; });
   row.append(q, a, remove);
   byId('qa').appendChild(row);
@@ -35,31 +35,46 @@ function readQa() {
     .filter((item) => item.q);
 }
 
-// The two setup steps, drawn from what is saved.
-function renderSteps(secrets) {
+// The hero and the two setup steps, drawn from what is saved.
+function render(secrets, enabled) {
   const learned = secrets.qa.filter((item) => item.q && item.a);
   const erpDone = Boolean(secrets.userId && secrets.password && learned.length);
-  byId('stepErp').classList.toggle('done', erpDone);
-  const list = byId('questions');
-  if (erpDone) {
-    const missing = ERP_QUESTIONS - learned.length;
-    byId('erpState').textContent = `Saved for ${secrets.userId}. ${learned.length} of ${ERP_QUESTIONS} security answers known.`
-      + (missing > 0 ? ' The others are saved the first time ERP asks them: type the answer once and press Get OTP.' : '');
-    list.replaceChildren(...learned.map((item) => Object.assign(document.createElement('li'), { textContent: item.q })));
-    list.hidden = false;
-  } else {
-    byId('erpState').textContent = 'Open the ERP login page and log in as usual. When ERP sends the OTP, your roll number, password and security answer are saved here.';
-    list.hidden = true;
-  }
-  byId('openErp').classList.toggle('primary', !erpDone);
-
   const gmailDone = Boolean(secrets.gmailUser);
-  byId('stepGmail').classList.toggle('done', gmailDone);
+  const doneCount = Number(erpDone) + Number(gmailDone);
+  const ready = doneCount === 2;
+
+  const erp = byId('stepErp');
+  erp.classList.toggle('done', erpDone);
+  erp.classList.toggle('active', !erpDone);
+  byId('erpState').textContent = erpDone
+    ? `Saved for ${secrets.userId}. ${learned.length} of ${ERP_QUESTIONS} security answers saved`
+      + (learned.length < ERP_QUESTIONS ? ', the rest are saved when ERP asks them.' : '.')
+    : 'Log in by hand as usual. Your details are saved when ERP sends the OTP.';
+  byId('dots').hidden = !erpDone;
+  [...byId('dots').children].forEach((dot, i) => dot.classList.toggle('on', i < learned.length));
+
+  const gmail = byId('stepGmail');
+  gmail.classList.toggle('done', gmailDone);
+  gmail.classList.toggle('active', erpDone && !gmailDone);
   byId('gmailState').textContent = gmailDone
     ? `Connected as ${secrets.gmailUser}.`
-    : 'The extension reads only the ERP OTP mail, with read-only access.';
-  byId('connect').textContent = gmailDone ? 'Use another Gmail account' : 'Connect Gmail';
-  byId('connect').classList.toggle('primary', !gmailDone);
+    : 'So the OTP is read for you. Read-only, ERP mail only.';
+  byId('switchAccount').hidden = !gmailDone;
+
+  const hero = byId('hero');
+  hero.classList.toggle('ready', ready && enabled);
+  byId('ring').style.setProperty('--p', String(doneCount * 50));
+  byId('ringText').textContent = ready && enabled ? '✓' : `${doneCount}/2`;
+  if (!enabled) {
+    byId('heroTitle').textContent = 'Paused';
+    byId('heroText').textContent = 'Turn the switch on to log in automatically.';
+  } else if (ready) {
+    byId('heroTitle').textContent = 'You’re all set';
+    byId('heroText').textContent = 'Open ERP and you are signed in automatically.';
+  } else {
+    byId('heroTitle').textContent = doneCount ? 'One step left' : 'Two quick steps';
+    byId('heroText').textContent = 'Then ERP logs you in by itself.';
+  }
 }
 
 // When the vault cannot be read, the form shows blanks. Saving them would wipe
@@ -75,7 +90,7 @@ let shown = { userId: '', password: '', qa: [] };
 
 function setLoaded(ok) {
   loaded = ok;
-  ['save', 'connect', 'test'].forEach((id) => { byId(id).disabled = !ok; });
+  ['save', 'connect', 'switchAccount', 'test'].forEach((id) => { byId(id).disabled = !ok; });
 }
 
 async function load() {
@@ -90,7 +105,7 @@ async function load() {
     say(`${err.message}\nReload this page to try again, or press "Clear saved ERP details" to start over.`);
   }
   byId('enabled').checked = config.enabled !== false;
-  renderSteps(secrets);
+  render(secrets, config.enabled !== false);
   if (!dirty) {
     PLAIN_TEXT.forEach((key) => { byId(key).value = config[key] || ''; });
     if (!config.gmailQuery) byId('gmailQuery').value = DEFAULT_QUERY;
@@ -140,10 +155,8 @@ async function ask(type) {
 byId('manual').addEventListener('input', () => { dirty = true; });
 byId('addQa').addEventListener('click', () => addQaRow());
 byId('save').addEventListener('click', () => save().catch((err) => say(`Could not save: ${err.message}`)));
-byId('enabled').addEventListener('change', async () => {
-  await chrome.storage.local.set({ enabled: byId('enabled').checked });
-  say(byId('enabled').checked ? 'Automatic login is on.' : 'Automatic login is off.');
-});
+// The storage listener below redraws the hero.
+byId('enabled').addEventListener('change', () => chrome.storage.local.set({ enabled: byId('enabled').checked }));
 
 let resetArmed = false;
 byId('reset').addEventListener('click', async () => {
@@ -168,16 +181,18 @@ byId('reset').addEventListener('click', async () => {
   }
 });
 
-byId('connect').addEventListener('click', async () => {
+async function connectGmail() {
   try {
     say('Waiting for Google…');
-    const address = await ask('connect');
+    await ask('connect');
     await load();
-    say(`Gmail connected${address ? ` as ${address}` : ''}.`);
+    say('');
   } catch (err) {
-    say(`Could not connect: ${err.message}`);
+    say(`Could not connect Gmail: ${err.message}`);
   }
-});
+}
+byId('connect').addEventListener('click', connectGmail);
+byId('switchAccount').addEventListener('click', connectGmail);
 
 byId('test').addEventListener('click', async () => {
   try {
@@ -185,7 +200,7 @@ byId('test').addEventListener('click', async () => {
     const found = await ask('latestOtp');
     say(found
       ? `Found OTP ${found.otp}\nFrom: ${found.from}\nSubject: ${found.subject}\nReceived: ${new Date(found.received).toLocaleString()}`
-      : 'The search matched no mail containing an OTP. Adjust the Gmail search under "Edit details by hand".');
+      : 'The search matched no mail containing an OTP. Check the Gmail search above.');
   } catch (err) {
     say(`Gmail search failed: ${err.message}`);
   }

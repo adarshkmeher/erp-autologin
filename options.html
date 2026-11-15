@@ -3,72 +3,157 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ERP Auto Login settings</title>
+  <title>ERP Auto Login</title>
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f6f7f9; --card: #fff; --text: #1a1c20; --muted: #5d6470; --line: #dde1e7;
-      --accent: #1b3a6b; --accent-text: #fff; --ok: #1e7a3c; --todo: #9a5b00;
+      --bg: #eef1f7; --card: #ffffff; --text: #141821; --muted: #667085; --line: #e3e7ef;
+      --accent: #3758f9; --accent-2: #7b4dff; --accent-soft: #eef1ff; --on-accent: #fff;
+      --ok: #12a150; --ok-soft: #e7f7ee; --warn: #c26b00; --danger: #d92d20;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #15171b; --card: #1f2227; --text: #e8eaee; --muted: #a0a7b3; --line: #343841;
-        --accent: #8fb3ff; --accent-text: #0d1526; --ok: #6fd391; --todo: #f2b35a;
+        --bg: #0e1117; --card: #171b24; --text: #eceff5; --muted: #98a2b3; --line: #262c39;
+        --accent: #7c93ff; --accent-2: #a98bff; --accent-soft: #1d2440; --on-accent: #0b1020;
+        --ok: #3ccf7f; --ok-soft: #12291d; --warn: #f5a524; --danger: #ff6b5e;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
       }
     }
-    body { font: 14px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
-    main { max-width: 620px; margin: 32px auto; padding: 0 16px; }
-    h1 { font-size: 20px; margin: 0 0 4px; }
-    .lead { color: var(--muted); margin: 0 0 20px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-    .step { display: flex; gap: 12px; align-items: flex-start; }
-    .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 2px solid var(--todo); color: var(--todo); }
-    .done .dot { border-color: var(--ok); background: var(--ok); color: var(--card); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 40px 16px 56px; }
+
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    header img { width: 40px; height: 40px; border-radius: 10px; }
+    header h1 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+
+    /* Hero: overall state and the on/off switch. */
+    .hero { padding: 22px; display: flex; gap: 16px; align-items: center; position: relative; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .hero.ready::before { background: var(--ok); }
+    .ring { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+      background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+    .ring span { width: 42px; height: 42px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+    .hero.ready .ring { background: var(--ok); }
+    .hero.ready .ring span { background: var(--ok); color: #fff; font-size: 22px; }
+    .hero-text { flex: 1; min-width: 0; }
+    .hero h2 { margin: 0; font-size: 17px; }
+    .hero p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+    .switch { flex: none; position: relative; width: 46px; height: 26px; }
+    .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+    .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: background .2s; }
+    .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+    .switch input:checked + i { background: var(--ok); }
+    .switch input:checked + i::after { transform: translateX(20px); }
+    .switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Steps. */
+    .steps { margin-top: 14px; padding: 6px; }
+    .step { display: flex; gap: 14px; padding: 16px; border-radius: 12px; }
+    .step + .step { border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+    .step.active { background: var(--accent-soft); border-top-color: transparent; border-radius: 12px; }
+    .badge { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px;
+      border: 2px solid var(--line); color: var(--muted); }
+    .step.active .badge { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+    .step.done .badge { border-color: var(--ok); background: var(--ok); color: #fff; }
+    .step.done .badge b { display: none; }
+    .step.done .badge::after { content: "✓"; }
     .step-body { flex: 1; min-width: 0; }
-    .step h2 { font-size: 15px; margin: 2px 0 2px; }
-    .step p { margin: 0; color: var(--muted); }
-    .step ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
-    .step .btns { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
-    button, a.button { font: inherit; padding: 6px 14px; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; }
-    .primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-    button:disabled { opacity: .5; cursor: default; }
-    .toggle { display: flex; gap: 8px; align-items: center; font-weight: 600; }
-    details summary { cursor: pointer; font-weight: 600; }
-    label { display: block; margin: 10px 0 4px; font-weight: 600; }
-    input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
-    .row { display: grid; grid-template-columns: 3fr 2fr auto; gap: 8px; margin-bottom: 6px; }
+    .step h3 { margin: 3px 0 2px; font-size: 15px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+    .step .actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .step:not(.active) .actions .button.primary { display: none; }
+    .step.active .link { display: none; }
+
+    .dots { display: flex; gap: 6px; margin-top: 10px; }
+    .dots span { width: 26px; height: 6px; border-radius: 99px; background: var(--line); }
+    .dots span.on { background: var(--ok); }
+
+    .button { font: inherit; font-weight: 600; font-size: 14px; padding: 9px 18px; border-radius: 10px; border: 0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); box-shadow: 0 4px 12px rgba(55, 88, 249, .28); }
+    .button.primary:hover { filter: brightness(1.06); }
+    .button.quiet { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .link { font: inherit; font-size: 14px; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: none; font-weight: 600; }
+    .link:hover { text-decoration: underline; }
+    button:disabled { opacity: .45; cursor: default; }
+
+    #message { min-height: 0; margin: 14px 0 0; padding: 0 4px; font-size: 14px; color: var(--muted); white-space: pre-wrap; }
+    #message:empty { display: none; }
+
+    .foot { margin-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; padding: 0 4px; }
+
+    /* Advanced: everything a person rarely needs. */
+    details { margin-top: 14px; }
+    details > summary { list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::after { content: "›"; transition: transform .2s; color: var(--muted); }
+    details[open] > summary::after { transform: rotate(90deg); }
+    .advanced { padding: 0 18px 18px; }
+    .advanced h4 { margin: 18px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 600; }
+    input[type=text], input[type=password] { width: 100%; padding: 9px 11px; font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+    input[type=text]:focus, input[type=password]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .row { display: grid; grid-template-columns: 3fr 2fr auto; gap: 8px; margin-bottom: 8px; }
+    .row button { font: inherit; font-size: 18px; line-height: 1; width: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
     .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
-    code { user-select: all; padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; word-break: break-all; }
-    .actions { margin-top: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    #message { min-height: 1.5em; margin: 12px 0; white-space: pre-wrap; }
-    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    code { user-select: all; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--bg); word-break: break-all; }
+    .adv-actions { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .danger { color: var(--danger); }
+    @media (max-width: 480px) {
+      main { padding-top: 24px; }
+      .row { grid-template-columns: 1fr auto; }
+      .row input:first-child { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
 <main>
-  <h1>IIT KGP ERP Auto Login</h1>
-  <p class="lead">Two steps. Log in to ERP by hand once, and connect Gmail. After that the extension logs in for you.</p>
-
-  <div class="card"><label class="toggle"><input type="checkbox" id="enabled"> Log in automatically when the ERP login page opens</label></div>
-
-  <section class="card step" id="stepErp">
-    <div class="dot">1</div>
-    <div class="step-body">
-      <h2>Log in to ERP once</h2>
-      <p id="erpState">Open the ERP login page and log in as usual. When ERP sends the OTP, your roll number, password and security answer are saved here.</p>
-      <ul id="questions" hidden></ul>
-      <div class="btns"><a class="button primary" id="openErp" href="https://erp.iitkgp.ac.in/SSOAdministration/login.htm" target="_blank" rel="noopener">Open ERP login</a></div>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <div>
+      <h1>ERP Auto Login</h1>
+      <p>IIT Kharagpur ERP, signed in for you</p>
     </div>
+  </header>
+
+  <section class="card hero" id="hero">
+    <div class="ring" id="ring" style="--p:0"><span id="ringText">0/2</span></div>
+    <div class="hero-text">
+      <h2 id="heroTitle">Two quick steps</h2>
+      <p id="heroText">Then ERP logs you in by itself.</p>
+    </div>
+    <label class="switch" title="Log in automatically">
+      <input type="checkbox" id="enabled" aria-label="Log in automatically"><i></i>
+    </label>
   </section>
 
-  <section class="card step" id="stepGmail">
-    <div class="dot">2</div>
-    <div class="step-body">
-      <h2>Connect Gmail</h2>
-      <p id="gmailState">The extension reads only the ERP OTP mail, with read-only access.</p>
-      <div class="btns">
-        <button type="button" class="primary" id="connect">Connect Gmail</button>
-        <button type="button" id="test">Find latest OTP mail</button>
+  <section class="card steps">
+    <div class="step" id="stepErp">
+      <div class="badge"><b>1</b></div>
+      <div class="step-body">
+        <h3>Log in to ERP once</h3>
+        <p id="erpState">Log in by hand as usual. Your details are saved when ERP sends the OTP.</p>
+        <div class="dots" id="dots" hidden><span></span><span></span><span></span></div>
+        <div class="actions">
+          <a class="button primary" id="openErp" href="https://erp.iitkgp.ac.in/SSOAdministration/login.htm" target="_blank" rel="noopener">Open ERP login</a>
+        </div>
+      </div>
+    </div>
+    <div class="step" id="stepGmail">
+      <div class="badge"><b>2</b></div>
+      <div class="step-body">
+        <h3>Connect Gmail</h3>
+        <p id="gmailState">So the OTP is read for you. Read-only, ERP mail only.</p>
+        <div class="actions">
+          <button type="button" class="button primary" id="connect">Connect Gmail</button>
+          <button type="button" class="link" id="switchAccount">Switch account</button>
+        </div>
       </div>
     </div>
   </section>
@@ -76,30 +161,35 @@
   <div id="message" role="status"></div>
 
   <details class="card" id="manual">
-    <summary>Edit details by hand</summary>
-    <label for="userId">Roll number / employee code</label>
-    <input type="text" id="userId" autocomplete="off" spellcheck="false">
-    <label for="password">ERP password</label>
-    <input type="password" id="password" autocomplete="off">
+    <summary>Advanced</summary>
+    <div class="advanced">
+      <h4>ERP details</h4>
+      <label for="userId">Roll number</label>
+      <input type="text" id="userId" autocomplete="off" spellcheck="false">
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="off">
+      <label>Security questions</label>
+      <div id="qa"></div>
+      <button type="button" class="link" id="addQa">+ Add question</button>
 
-    <label>Security questions</label>
-    <p class="hint">ERP asks one of your three questions at random. A part of the question that ERP shows is enough.</p>
-    <div id="qa"></div>
-    <button type="button" id="addQa">Add question</button>
+      <h4>Gmail</h4>
+      <label for="gmailQuery">Search that finds the OTP mail</label>
+      <input type="text" id="gmailQuery" autocomplete="off" spellcheck="false">
+      <label for="clientId">Google OAuth client ID</label>
+      <input type="text" id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      <p class="hint">Web application client with redirect URI <code id="redirect"></code></p>
 
-    <label for="clientId">Google OAuth client ID (advanced)</label>
-    <input type="text" id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-    <p class="hint">Client type “Web application”, with this authorised redirect URI: <code id="redirect"></code></p>
-    <label for="gmailQuery">Gmail search that finds the OTP mail (advanced)</label>
-    <input type="text" id="gmailQuery" autocomplete="off" spellcheck="false">
-
-    <div class="actions">
-      <button type="button" class="primary" id="save">Save</button>
-      <button type="button" id="reset">Clear saved ERP details</button>
+      <div class="adv-actions">
+        <button type="button" class="button primary" id="save">Save</button>
+        <button type="button" class="button quiet" id="test">Test Gmail</button>
+        <button type="button" class="link danger" id="reset">Clear saved ERP details</button>
+      </div>
     </div>
   </details>
 
-  <p class="hint">Your roll number, password, security questions and answers, and Gmail address are stored encrypted (AES-GCM) in this Chrome profile. Nothing is sent anywhere except to erp.iitkgp.ac.in and Google.</p>
+  <div class="foot">
+    <span>🔒 Encrypted on this device. Sent only to ERP and Google.</span>
+  </div>
 </main>
 <script type="module" src="options.js"></script>
 </body>

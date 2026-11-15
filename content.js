@@ -42,39 +42,76 @@
 
   // ---- status box -------------------------------------------------------
 
-  let box;
-  function status(text, { error = false, retry = false, settings = false, connect = false } = {}) {
-    if (!box) {
-      box = document.createElement('div');
-      box.style.cssText =
-        'position:fixed;right:16px;bottom:16px;z-index:2147483647;max-width:320px;' +
-        'padding:10px 12px;border-radius:8px;font:13px/1.4 system-ui,sans-serif;' +
-        'color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)';
-      document.body.appendChild(box);
+  // A small card in a shadow root, so the ERP page styles cannot reach it.
+  let card;
+  const CARD_CSS = `
+    :host { all: initial; }
+    .card { position: fixed; right: 20px; bottom: 20px; z-index: 2147483647; width: 320px; max-width: calc(100vw - 40px);
+      box-sizing: border-box; padding: 14px 16px 14px 14px; border-radius: 14px; background: #fff; color: #141821;
+      font: 13.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; gap: 12px;
+      box-shadow: 0 12px 32px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .08); border: 1px solid #e3e7ef;
+      animation: in .25s ease-out; }
+    .card[hidden] { display: none; }
+    @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+    .icon { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(135deg, #3758f9, #7b4dff); }
+    .busy .icon { background: none; border: 3px solid #e3e7ef; border-top-color: #3758f9; box-sizing: border-box; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ok .icon { background: #12a150; }
+    .error .icon { background: #d92d20; }
+    .body { flex: 1; min-width: 0; }
+    .title { font-weight: 700; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: #667085; }
+    .text { margin-top: 2px; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .actions:empty { display: none; }
+    button { font: inherit; font-weight: 600; font-size: 13px; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid #e3e7ef; background: #fff; color: #141821; }
+    button.main { border: 0; color: #fff; background: linear-gradient(135deg, #3758f9, #7b4dff); }
+    .close { position: absolute; top: 6px; right: 8px; border: 0; padding: 2px 6px; background: none; color: #98a2b3; font-size: 16px; }
+    @media (prefers-color-scheme: dark) {
+      .card { background: #171b24; color: #eceff5; border-color: #262c39; }
+      .title { color: #98a2b3; }
+      button { background: #171b24; color: #eceff5; border-color: #262c39; }
+      .busy .icon { border-color: #262c39; border-top-color: #7c93ff; }
+    }`;
+
+  // The card shows a spinner while text ends in "…", else an info, ok or error icon.
+  function status(text, { error = false, ok = false, retry = false, settings = false, connect = false } = {}) {
+    if (!card) {
+      const host = document.createElement('div');
+      const root = host.attachShadow({ mode: 'closed' });
+      root.innerHTML = `<style>${CARD_CSS}</style><div class="card" role="status">`
+        + '<div class="icon"></div><div class="body"><div class="title">ERP Auto Login</div>'
+        + '<div class="text"></div><div class="actions"></div></div>'
+        + '<button class="close" type="button" title="Hide">×</button></div>';
+      card = root.querySelector('.card');
+      card.querySelector('.close').addEventListener('click', () => { card.hidden = true; });
+      document.body.appendChild(host);
     }
-    box.style.background = error ? '#b3261e' : '#1b3a6b';
-    box.textContent = `ERP Auto Login: ${text}`;
-    const addButton = (label, onClick) => {
+    const kind = error ? 'error' : ok ? 'ok' : text.endsWith('…') ? 'busy' : 'info';
+    card.className = `card ${kind}`;
+    card.hidden = false;
+    card.querySelector('.icon').textContent = { error: '!', ok: '✓', info: 'i', busy: '' }[kind];
+    card.querySelector('.text').textContent = text;
+    const actions = card.querySelector('.actions');
+    actions.replaceChildren();
+    const addButton = (label, onClick, main = false) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
-      button.style.cssText =
-        'display:inline-block;margin:8px 8px 0 0;padding:3px 10px;border:0;' +
-        'border-radius:4px;background:#fff;color:#111;cursor:pointer;font:inherit';
+      if (main) button.className = 'main';
       button.addEventListener('click', onClick);
-      box.appendChild(document.createElement('br'));
-      box.appendChild(button);
+      actions.appendChild(button);
     };
-    if (retry) addButton('Try again', () => run(true));
-    if (connect) addButton('Connect Gmail', connectGmail);
-    if (settings) addButton('Open settings', () => chrome.runtime.sendMessage({ type: 'openOptions' }));
+    if (connect) addButton('Connect Gmail', connectGmail, true);
+    if (retry) addButton('Try again', () => run(true), !connect);
+    if (settings) addButton('Settings', () => chrome.runtime.sendMessage({ type: 'openOptions' }));
   }
 
   async function connectGmail() {
     try {
       status('Waiting for Google…');
       const address = await send({ type: 'connect' });
-      status(`Gmail connected${address ? ` as ${address}` : ''}. Next login is automatic.`);
+      status(`All set${address ? `, ${address} connected` : ''}. Next time ERP signs you in by itself.`, { ok: true });
     } catch (err) {
       status(`Could not connect Gmail: ${err.message}`, { error: true, connect: true, settings: true });
     }
@@ -175,7 +212,7 @@
       if (config.enabled === false) return;
       Object.assign(config, await send({ type: 'credentials' }));
       if (!config.userId || !config.password) {
-        status('First time here. Log in by hand once. Your roll number, password and security answer are saved when ERP sends the OTP.');
+        status('Welcome! Log in by hand this once. Your details are saved as soon as ERP sends the OTP.');
         return;
       }
       const minGapMs = manual ? RESEND_MS : COOLDOWN_MS;
@@ -191,7 +228,7 @@
         throw new Stop('The login page looks different from what this extension expects.');
       }
 
-      status('Fetching security question…');
+      status('Getting your security question…');
       const question = await fetchQuestion(config.userId);
       const answer = answerFor(question, config.qa || []);
 
@@ -199,7 +236,7 @@
       if (answer === null) {
         // ERP has three questions. Each is learned the first time it appears.
         byId('answer').focus();
-        status('New security question. Type its answer and press Get OTP. The answer is saved for next time.');
+        status('New security question. Type the answer and press Get OTP. It is saved for next time.');
         return;
       }
       setValue(byId('answer'), answer);
@@ -211,7 +248,7 @@
       status('Requesting OTP…');
       const { since, known } = await requestOtp(minGapMs);
 
-      status('Waiting for the OTP mail…');
+      status('Reading the OTP from Gmail…');
       const otp = await waitForOtp(since, known);
 
       setValue(byId('email_otp1'), otp);
@@ -262,8 +299,8 @@
       if (enabled === false) return;
       await send({ type: 'learn', seen });
       const { hasGmail } = await send({ type: 'credentials' });
-      if (hasGmail) status('Details saved. Type this OTP by hand. Next login is automatic.');
-      else status('Details saved. Type this OTP by hand, then connect Gmail so next login is automatic.', { connect: true });
+      if (hasGmail) status('Saved. Type this OTP yourself; from next time it is automatic.', { ok: true });
+      else status('Saved. Type this OTP yourself, then connect Gmail to finish setup.', { ok: true, connect: true });
     } catch (err) {
       status(`Could not save the details: ${err.message}`, { error: true, settings: true });
     }
