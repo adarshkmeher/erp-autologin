@@ -28,19 +28,32 @@ project. The Gmail address must be a test user of whichever project is used.
 4. Paste the client ID into the extension's settings page. No client secret is
    used.
 
-## Settings
+## Setup
 
-Click the extension's toolbar icon. Enter the roll number, ERP password, the
-three security questions with their answers and the Gmail address, then **Save**, **Connect Gmail**, and **Find latest OTP mail** to check
-that the Gmail search finds an ERP OTP mail.
+Click the extension's toolbar icon. The settings page shows two steps:
+
+1. **Log in to ERP once.** Press **Open ERP login** and log in by hand. When
+   ERP accepts the password and security answer and sends the OTP, the
+   extension saves the roll number, password, question and answer. ERP asks
+   one of three questions at random; each new one is saved the first time you
+   answer it by hand.
+2. **Connect Gmail.** Press **Connect Gmail** (in settings, or on the ERP
+   login page right after step 1) and pick the account that gets the ERP OTP.
+   The address is saved from Google, so you never type it.
+
+**Edit details by hand** on the settings page still lets you type or change
+everything, plus the OAuth client ID and Gmail search.
 
 ## How it behaves
 
 - It runs once per page load, and at most one automatic attempt every 2 minutes,
   so a failed login cannot loop and flood you with OTPs. The status box in the
   bottom-right corner has a **Try again** button.
-- If ERP asks a question with no saved answer, it stops and adds that question to
-  the settings page for you to answer.
+- If ERP asks a question with no saved answer, it fills the roll number and
+  password and waits for you to type the answer and press **Get OTP**. The
+  answer is saved once ERP sends the OTP.
+- If the saved password or answer stops working, correct it on the login page
+  and press **Get OTP**: the new value replaces the old one.
 - Untick the checkbox in settings to switch it off (for example before logging
   out, since the logout lands on the login page).
 - The roll number, password, security questions and answers, and Gmail address
@@ -54,7 +67,7 @@ that the Gmail search finds an ERP OTP mail.
 
 ## Tests
 
-    node --test otp.test.mjs vault.test.mjs
+    node --test otp.test.mjs vault.test.mjs learn.test.mjs
 
 ## Chrome Web Store
 
