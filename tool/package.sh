@@ -9,7 +9,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-node --test otp.test.mjs vault.test.mjs >/dev/null
+node --test otp.test.mjs vault.test.mjs learn.test.mjs >/dev/null
 
 version="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' manifest.json)"
 stage="$(mktemp -d)"

@@ -2,58 +2,105 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERP Auto Login settings</title>
   <style>
-    :root { color-scheme: light dark; }
-    body { font: 14px/1.5 system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; }
-    h1 { font-size: 20px; }
-    h2 { font-size: 15px; margin: 28px 0 8px; }
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9; --card: #fff; --text: #1a1c20; --muted: #5d6470; --line: #dde1e7;
+      --accent: #1b3a6b; --accent-text: #fff; --ok: #1e7a3c; --todo: #9a5b00;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #15171b; --card: #1f2227; --text: #e8eaee; --muted: #a0a7b3; --line: #343841;
+        --accent: #8fb3ff; --accent-text: #0d1526; --ok: #6fd391; --todo: #f2b35a;
+      }
+    }
+    body { font: 14px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+    main { max-width: 620px; margin: 32px auto; padding: 0 16px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .lead { color: var(--muted); margin: 0 0 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 2px solid var(--todo); color: var(--todo); }
+    .done .dot { border-color: var(--ok); background: var(--ok); color: var(--card); }
+    .step-body { flex: 1; min-width: 0; }
+    .step h2 { font-size: 15px; margin: 2px 0 2px; }
+    .step p { margin: 0; color: var(--muted); }
+    .step ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+    .step .btns { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    button, a.button { font: inherit; padding: 6px 14px; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; }
+    .primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+    button:disabled { opacity: .5; cursor: default; }
+    .toggle { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+    details summary { cursor: pointer; font-weight: 600; }
     label { display: block; margin: 10px 0 4px; font-weight: 600; }
-    input[type=text], input[type=password], input[type=email] { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+    input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
     .row { display: grid; grid-template-columns: 3fr 2fr auto; gap: 8px; margin-bottom: 6px; }
-    .hint { color: GrayText; font-size: 12px; margin: 4px 0 0; }
-    code { user-select: all; padding: 1px 4px; border: 1px solid GrayText; border-radius: 3px; }
-    button { font: inherit; padding: 5px 12px; cursor: pointer; }
-    #save { font-weight: 600; }
-    .actions { margin-top: 24px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    #message { min-height: 1.5em; margin-top: 12px; white-space: pre-wrap; }
+    .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+    code { user-select: all; padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; word-break: break-all; }
+    .actions { margin-top: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #message { min-height: 1.5em; margin: 12px 0; white-space: pre-wrap; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+<main>
   <h1>IIT KGP ERP Auto Login</h1>
+  <p class="lead">Two steps. Log in to ERP by hand once, and connect Gmail. After that the extension logs in for you.</p>
 
-  <label><input type="checkbox" id="enabled"> Log in automatically when the ERP login page opens</label>
+  <div class="card"><label class="toggle"><input type="checkbox" id="enabled"> Log in automatically when the ERP login page opens</label></div>
 
-  <h2>ERP account</h2>
-  <label for="userId">Roll number / employee code</label>
-  <input type="text" id="userId" autocomplete="off" spellcheck="false">
-  <label for="password">ERP password</label>
-  <input type="password" id="password" autocomplete="off">
+  <section class="card step" id="stepErp">
+    <div class="dot">1</div>
+    <div class="step-body">
+      <h2>Log in to ERP once</h2>
+      <p id="erpState">Open the ERP login page and log in as usual. When ERP sends the OTP, your roll number, password and security answer are saved here.</p>
+      <ul id="questions" hidden></ul>
+      <div class="btns"><a class="button primary" id="openErp" href="https://erp.iitkgp.ac.in/SSOAdministration/login.htm" target="_blank" rel="noopener">Open ERP login</a></div>
+    </div>
+  </section>
 
-  <h2>Security questions</h2>
-  <p class="hint">ERP asks one of your three questions at random. Enter each question as ERP words it (a distinctive part of it is enough) with its answer. Questions the extension meets without an answer are added here for you.</p>
-  <div id="qa"></div>
-  <button type="button" id="addQa">Add question</button>
+  <section class="card step" id="stepGmail">
+    <div class="dot">2</div>
+    <div class="step-body">
+      <h2>Connect Gmail</h2>
+      <p id="gmailState">The extension reads only the ERP OTP mail, with read-only access.</p>
+      <div class="btns">
+        <button type="button" class="primary" id="connect">Connect Gmail</button>
+        <button type="button" id="test">Find latest OTP mail</button>
+      </div>
+    </div>
+  </section>
 
-  <h2>Gmail (for the OTP)</h2>
-  <label for="clientId">Google OAuth client ID</label>
-  <input type="text" id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-  <p class="hint">Client type “Web application”, with this authorised redirect URI: <code id="redirect"></code></p>
-  <label for="gmailUser">Gmail address that receives the ERP OTP</label>
-  <input type="email" id="gmailUser" autocomplete="off">
-  <label for="gmailQuery">Gmail search that finds the OTP mail</label>
-  <input type="text" id="gmailQuery" autocomplete="off" spellcheck="false">
-
-  <div class="actions">
-    <button type="button" id="save">Save</button>
-    <button type="button" id="connect">Connect Gmail</button>
-    <button type="button" id="test">Find latest OTP mail</button>
-    <button type="button" id="reset" hidden>Clear saved ERP details</button>
-  </div>
   <div id="message" role="status"></div>
 
-  <p class="hint">Your roll number, password, security questions and answers, and Gmail address are stored encrypted (AES-GCM) in this Chrome profile. Nothing here is sent anywhere except to erp.iitkgp.ac.in and Google.</p>
+  <details class="card" id="manual">
+    <summary>Edit details by hand</summary>
+    <label for="userId">Roll number / employee code</label>
+    <input type="text" id="userId" autocomplete="off" spellcheck="false">
+    <label for="password">ERP password</label>
+    <input type="password" id="password" autocomplete="off">
 
-  <script type="module" src="options.js"></script>
+    <label>Security questions</label>
+    <p class="hint">ERP asks one of your three questions at random. A part of the question that ERP shows is enough.</p>
+    <div id="qa"></div>
+    <button type="button" id="addQa">Add question</button>
+
+    <label for="clientId">Google OAuth client ID (advanced)</label>
+    <input type="text" id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+    <p class="hint">Client type “Web application”, with this authorised redirect URI: <code id="redirect"></code></p>
+    <label for="gmailQuery">Gmail search that finds the OTP mail (advanced)</label>
+    <input type="text" id="gmailQuery" autocomplete="off" spellcheck="false">
+
+    <div class="actions">
+      <button type="button" class="primary" id="save">Save</button>
+      <button type="button" id="reset">Clear saved ERP details</button>
+    </div>
+  </details>
+
+  <p class="hint">Your roll number, password, security questions and answers, and Gmail address are stored encrypted (AES-GCM) in this Chrome profile. Nothing is sent anywhere except to erp.iitkgp.ac.in and Google.</p>
+</main>
+<script type="module" src="options.js"></script>
 </body>
 </html>

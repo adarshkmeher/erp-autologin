@@ -1,5 +1,6 @@
 import { DEFAULT_CLIENT_ID, DEFAULT_QUERY, extractOtp, messageHeader, messageText } from './otp.js';
 import { browserVault } from './keystore.js';
+import { mergeLearned } from './learn.js';
 
 const vault = browserVault();
 
@@ -14,7 +15,8 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'update') vault.read().catch(() => {});
 });
 
-async function authorize(interactive) {
+// chooseAccount: show Google's account picker instead of the saved address.
+async function authorize(interactive, chooseAccount = false) {
   const saved = await chrome.storage.local.get('clientId');
   const clientId = saved.clientId || DEFAULT_CLIENT_ID;
   // The address is only a login hint, so a vault that cannot be read is not fatal.
@@ -25,8 +27,9 @@ async function authorize(interactive) {
   url.searchParams.set('response_type', 'token');
   url.searchParams.set('redirect_uri', chrome.identity.getRedirectURL());
   url.searchParams.set('scope', SCOPE);
-  if (gmailUser) url.searchParams.set('login_hint', gmailUser.trim());
+  if (gmailUser && !chooseAccount) url.searchParams.set('login_hint', gmailUser.trim());
   if (!interactive) url.searchParams.set('prompt', 'none');
+  else if (chooseAccount) url.searchParams.set('prompt', 'select_account');
 
   const details = { url: url.toString(), interactive };
   if (!interactive) {
@@ -111,22 +114,23 @@ const handlers = {
   snapshot: () => matchingIds('newer_than:1d', true),
   checkOtp: ({ since, known }) => findOtp(since, Array.isArray(known) ? known : [], false),
   // Called from the settings page.
+  // Also used by the login page's "Connect Gmail" button. Saves the address
+  // Google signed in with, so the user never types it.
   connect: async () => {
     await chrome.storage.session.remove('token');
-    await authorize(true);
-    return true;
+    await authorize(true, true);
+    const { emailAddress } = await gmailGet('profile', false);
+    await vault.update((secrets) => ({ ...secrets, gmailUser: emailAddress || '' }));
+    return emailAddress;
   },
   latestOtp: () => findOtp(0, [], true),
   // Called by the login page: content scripts cannot reach the vault key.
   credentials: async () => {
-    const { userId, password, qa } = await vault.read();
-    return { userId, password, qa };
+    const { userId, password, qa, gmailUser } = await vault.read();
+    return { userId, password, qa, hasGmail: Boolean(gmailUser) };
   },
-  addQuestion: ({ question }) => vault.update((secrets) => {
-    if (typeof question !== 'string' || !question.trim()) return null;
-    if (secrets.qa.some((item) => item.q === question)) return null;
-    return { ...secrets, qa: [...secrets.qa, { q: question, a: '' }] };
-  }),
+  // Called by the login page after a manual login step that ERP accepted.
+  learn: ({ seen }) => vault.update((secrets) => mergeLearned(secrets, seen)),
   openOptions: async () => chrome.runtime.openOptionsPage(),
 };
 

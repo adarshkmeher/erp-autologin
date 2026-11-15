@@ -1,6 +1,8 @@
 // Runs on the ERP login page. Mirrors what a person does by hand:
 // roll number -> wait for the security question -> password + answer ->
 // "Get OTP" -> read the OTP from Gmail -> "Log In".
+// It also learns: when the user presses "Get OTP" by hand and ERP sends an
+// OTP, the roll number, password, question and answer on the form are saved.
 
 (() => {
   const COOLDOWN_MS = 2 * 60 * 1000; // one automatic attempt per 2 minutes
@@ -41,7 +43,7 @@
   // ---- status box -------------------------------------------------------
 
   let box;
-  function status(text, { error = false, retry = false, settings = false } = {}) {
+  function status(text, { error = false, retry = false, settings = false, connect = false } = {}) {
     if (!box) {
       box = document.createElement('div');
       box.style.cssText =
@@ -64,7 +66,18 @@
       box.appendChild(button);
     };
     if (retry) addButton('Try again', () => run(true));
+    if (connect) addButton('Connect Gmail', connectGmail);
     if (settings) addButton('Open settings', () => chrome.runtime.sendMessage({ type: 'openOptions' }));
+  }
+
+  async function connectGmail() {
+    try {
+      status('Waiting for Google…');
+      const address = await send({ type: 'connect' });
+      status(`Gmail connected${address ? ` as ${address}` : ''}. Next login is automatic.`);
+    } catch (err) {
+      status(`Could not connect Gmail: ${err.message}`, { error: true, connect: true, settings: true });
+    }
   }
 
   class Stop extends Error {
@@ -93,7 +106,8 @@
     return label.textContent.trim();
   }
 
-  async function answerFor(question, qa) {
+  // The saved answer, or null when this question has none yet.
+  function answerFor(question, qa) {
     const wanted = normalize(question);
     const saved = qa
       .map((item) => ({ have: normalize(item.q || ''), a: item.a }))
@@ -101,12 +115,7 @@
     const match =
       saved.find((item) => item.have === wanted) ||
       saved.find((item) => item.have.includes(wanted) || wanted.includes(item.have));
-    if (match) return match.a;
-    // Remember the question so the settings page can ask for its answer.
-    if (!qa.some((item) => normalize(item.q || '') === wanted)) {
-      await send({ type: 'addQuestion', question });
-    }
-    throw new Stop(`No saved answer for "${question}". Add it in settings.`, { settings: true });
+    return match ? match.a : null;
   }
 
   // The cooldown check, the timestamp and the click all happen under one lock,
@@ -141,10 +150,10 @@
     }, 20000);
     if (outcome === 'sent') return request;
     const detail = document.querySelector('.swal2-html-container')?.textContent.trim();
-    throw new Stop(detail || 'ERP did not send an OTP. Check the password and security answer.', {
-      settings: true,
-      retry: true,
-    });
+    throw new Stop(
+      `${detail || 'ERP did not send an OTP.'} Correct the password or answer on this page and press Get OTP. The new details are saved when ERP accepts them.`,
+      { settings: true, retry: true },
+    );
   }
 
   async function waitForOtp(since, known) {
@@ -166,7 +175,8 @@
       if (config.enabled === false) return;
       Object.assign(config, await send({ type: 'credentials' }));
       if (!config.userId || !config.password) {
-        throw new Stop('Not set up yet.', { settings: true });
+        status('First time here. Log in by hand once. Your roll number, password and security answer are saved when ERP sends the OTP.');
+        return;
       }
       const minGapMs = manual ? RESEND_MS : COOLDOWN_MS;
       if (Date.now() - (config.lastAttempt || 0) < minGapMs) {
@@ -183,9 +193,15 @@
 
       status('Fetching security question…');
       const question = await fetchQuestion(config.userId);
-      const answer = await answerFor(question, config.qa || []);
+      const answer = answerFor(question, config.qa || []);
 
       setValue(byId('password'), config.password);
+      if (answer === null) {
+        // ERP has three questions. Each is learned the first time it appears.
+        byId('answer').focus();
+        status('New security question. Type its answer and press Get OTP. The answer is saved for next time.');
+        return;
+      }
       setValue(byId('answer'), answer);
 
       // Sign in to Gmail before an OTP is spent.
@@ -209,6 +225,51 @@
       running = false;
     }
   }
+
+  // ---- learning from a manual "Get OTP" ---------------------------------
+
+  // Each manual click gets a number. Only the latest click may save, so a
+  // rejected earlier attempt cannot overwrite a corrected retry.
+  let learnSeq = 0;
+
+  async function learnFromManualClick(event) {
+    // Programmatic clicks (this script's own) are not trusted events.
+    if (!event.isTrusted || running || !event.target.closest?.('#getotp')) return;
+    const otpInput = byId('email_otp1');
+    if (!otpInput) return;
+    const seen = {
+      userId: byId('user_id')?.value.trim(),
+      password: byId('password')?.value,
+      question: byId('question')?.textContent.trim(),
+      answer: byId('answer')?.value,
+    };
+    if (!seen.userId || !seen.password || !seen.question || !seen.answer) return;
+    // Lock the OTP box before anything yields, so the unlock seen below is
+    // ERP's answer to this click. ERP unlocks it only after it accepts the
+    // password and answer.
+    const mine = ++learnSeq;
+    document.querySelector('.swal2-confirm')?.click();
+    otpInput.readOnly = true;
+    const outcome = await waitFor(() => {
+      if (mine !== learnSeq) return 'superseded';
+      if (!otpInput.readOnly) return 'sent';
+      if (document.querySelector('.swal2-popup.swal2-icon-error')) return 'rejected';
+      return null;
+    }, 20000);
+    if (outcome !== 'sent' || mine !== learnSeq) return;
+    try {
+      const { enabled } = await chrome.storage.local.get('enabled');
+      if (enabled === false) return;
+      await send({ type: 'learn', seen });
+      const { hasGmail } = await send({ type: 'credentials' });
+      if (hasGmail) status('Details saved. Type this OTP by hand. Next login is automatic.');
+      else status('Details saved. Type this OTP by hand, then connect Gmail so next login is automatic.', { connect: true });
+    } catch (err) {
+      status(`Could not save the details: ${err.message}`, { error: true, settings: true });
+    }
+  }
+
+  document.addEventListener('click', learnFromManualClick, true);
 
   run(false);
 })();
