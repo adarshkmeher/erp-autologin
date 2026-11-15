@@ -15,9 +15,10 @@ from Gmail and presses **Log In**.
 ## Google OAuth client
 
 The extension reads the OTP mail through the Gmail API with the read-only scope
-`gmail.readonly`. A client ID is already built in (`DEFAULT_CLIENT_ID` in
-`otp.js`), so the steps below are only needed to use a different Google Cloud
-project. The Gmail address must be a test user of whichever project is used.
+`gmail.readonly`. The OAuth client ID is built in (`DEFAULT_CLIENT_ID` in
+`otp.js`) and users never see it: they only press **Sign in with Google**. The
+steps below are for the developer, to set up or replace that client. While the
+consent screen is in Testing, each Gmail address must be a test user.
 
 1. In Google Cloud Console create a project and enable the **Gmail API**.
 2. Configure the OAuth consent screen (External, Testing) and add the Gmail
@@ -25,8 +26,8 @@ project. The Gmail address must be a test user of whichever project is used.
 3. Create an OAuth client of type **Web application** with this authorised
    redirect URI:
    `https://imalkfgeaongekaakhljhfnmgpkikaab.chromiumapp.org/`
-4. Paste the client ID into the extension's settings page. No client secret is
-   used.
+4. Put the client ID in `DEFAULT_CLIENT_ID` in `otp.js` and rebuild. No client
+   secret is used. The Gmail search is `DEFAULT_QUERY` in the same file.
 
 ## Setup
 
@@ -37,12 +38,12 @@ Click the extension's toolbar icon. The settings page shows two steps:
    extension saves the roll number, password, question and answer. ERP asks
    one of three questions at random; each new one is saved the first time you
    answer it by hand.
-2. **Connect Gmail.** Press **Connect Gmail** (in settings, or on the ERP
+2. **Sign in with Google.** Press **Sign in with Google** (in settings, or on the ERP
    login page right after step 1) and pick the account that gets the ERP OTP.
    The address is saved from Google, so you never type it.
 
 **Advanced** on the settings page still lets you type or change
-everything, plus the OAuth client ID and Gmail search, and has **Test Gmail**.
+the ERP details, and has **Check OTP mail**.
 
 ## How it behaves
 

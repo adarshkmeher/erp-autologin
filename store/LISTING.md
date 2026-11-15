@@ -32,7 +32,7 @@ Build the upload with `tool/package.sh`. It writes `dist/erp-auto-login-<version
 
 ## Package tab
 
-Upload `dist/erp-auto-login-1.1.0.zip`.
+Upload `dist/erp-auto-login-1.4.0.zip`.
 
 ## Store listing tab
 
@@ -54,19 +54,19 @@ When the ERP login page opens, the extension:
 
 Safe by design
 • It tries at most once every 2 minutes, so a failed login never floods you with OTPs. A "Try again" button lets you retry by hand.
-• If ERP asks a question you have not answered yet, it stops and adds that question to the settings page.
-• You can switch automatic login off at any time with one checkbox.
+• If ERP asks a question you have not answered yet, it waits for you to type the answer once, and saves it.
+• You can switch automatic login off at any time with one switch.
 
 Your data stays with you
 • Your ERP details are stored only in your own Chrome profile, encrypted with AES-GCM.
-• Gmail access is read-only and is used only to find the ERP OTP mail. You can change the Gmail search on the settings page.
+• Gmail access is read-only and is used only to find the ERP OTP mail.
 • No server, no analytics, no tracking. Nothing is sold or shared.
 
 Set up
 1. Click the extension icon to open its settings.
-2. Enter your roll number, ERP password, your three security questions with their answers, and your Gmail address. Press Save.
-3. Press "Connect Gmail" and allow read-only access.
-4. Press "Find latest OTP mail" to check that it finds an ERP OTP mail.
+2. Press "Open ERP login" and log in by hand once. Your details are saved when ERP sends the OTP.
+3. Press "Sign in with Google" and allow read-only access.
+That is all: next time ERP signs you in by itself.
 
 Your ERP details are encrypted (AES-GCM) in your Chrome profile. Anyone who can use your Chrome profile can still use the extension to sign in as you, so do not use it on a shared or public computer.
 
@@ -112,7 +112,7 @@ Sign the user in to the IIT Kharagpur ERP (erp.iitkgp.ac.in) automatically: fill
 
 `storage`:
 ```
-Stores the user's ERP roll number, password, security questions and answers, and Gmail address in chrome.storage.local, encrypted with AES-GCM (256-bit, non-extractable WebCrypto key), so the extension can fill the ERP login form. Also stores settings (on/off, Gmail search, OAuth client ID, time of last attempt) in chrome.storage.local, and the short-lived Gmail access token in chrome.storage.session.
+Stores the user's ERP roll number, password, security questions and answers, and Gmail address in chrome.storage.local, encrypted with AES-GCM (256-bit, non-extractable WebCrypto key), so the extension can fill the ERP login form. Also stores settings (on/off, time of last attempt) in chrome.storage.local, and the short-lived Gmail access token in chrome.storage.session.
 ```
 
 `unlimitedStorage`:
@@ -166,9 +166,9 @@ history, user activity, website content.
 ```
 The extension only works with an IIT Kharagpur ERP account, which reviewers do not have. To see it work without an account:
 1. Click the extension icon. The settings page opens.
-2. Fill any values and press Save. They are stored in chrome.storage.local.
-3. Open https://erp.iitkgp.ac.in/SSOAdministration/login.htm. A status box appears in the bottom-right corner and the roll number field is filled. Because the account does not exist, the login stops with the message "ERP did not return a security question. Check the roll number."
-Gmail access is read-only. It runs the Gmail search set on the settings page, which by default matches only mail from erpkgp@adm.iitkgp.ac.in with the subject "OTP for Sign In", and reads the OTP from the newest match. The user can change this search.
+2. Open Advanced, fill any roll number and password, and press Save. They are stored encrypted in chrome.storage.local.
+3. Open https://erp.iitkgp.ac.in/SSOAdministration/login.htm. A status card appears in the bottom-right corner and the roll number field is filled. Because the account does not exist, the login stops with the message "ERP did not return a security question. Check the roll number."
+Gmail access is read-only. It runs a fixed Gmail search that matches only mail from erpkgp@adm.iitkgp.ac.in with the subject "OTP for Sign In", and reads the OTP from the newest match.
 ```
 
 ## Review risks
