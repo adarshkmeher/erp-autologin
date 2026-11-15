@@ -41,13 +41,13 @@ Click the extension's toolbar icon. The settings page shows two steps:
    login page right after step 1) and pick the account that gets the ERP OTP.
    The address is saved from Google, so you never type it.
 
-**Edit details by hand** on the settings page still lets you type or change
-everything, plus the OAuth client ID and Gmail search.
+**Advanced** on the settings page still lets you type or change
+everything, plus the OAuth client ID and Gmail search, and has **Test Gmail**.
 
 ## How it behaves
 
 - It runs once per page load, and at most one automatic attempt every 2 minutes,
-  so a failed login cannot loop and flood you with OTPs. The status box in the
+  so a failed login cannot loop and flood you with OTPs. The status card in the
   bottom-right corner has a **Try again** button.
 - If ERP asks a question with no saved answer, it fills the roll number and
   password and waits for you to type the answer and press **Get OTP**. The
