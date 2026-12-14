@@ -59,10 +59,10 @@ function home({ prefs, page, account }) {
           + button('close', 'Continue on ERP');
       }
       return info('campus', 'Sign in once by hand',
-        'Enter your roll number, password and security answer on ERP, then select Get OTP. They’re saved, encrypted, when ERP accepts them.')
+        'Enter your roll number, password and security answer on ERP, then select Get OTP. When ERP accepts them, they’re saved, encrypted, and the OTP is read from Gmail.')
         + button('close', 'Continue on ERP');
     case 'verification':
-      return info('lock', 'Verification required', auto
+      return info('lock', 'Verification required', prefs.enabled
         ? 'ERP Auto Login is reading the OTP from Gmail. If it doesn’t arrive, enter it in ERP’s OTP field.'
         : 'Enter the one-time password in ERP’s own OTP field.')
         + button('otp', 'Go to OTP field');

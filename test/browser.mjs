@@ -42,7 +42,7 @@ const tipShows = async (page, text) =>
 const tip = (page, text, timeout = 15000) => until(() => tipShows(page, text), 'in-page ' + text, timeout);
 
 // What a student does on ERP's own form: roll number, wait for the question,
-// password and answer, Get OTP, close ERP's notice.
+// password and answer, Get OTP. ERP Auto Login then reads the OTP from Gmail.
 async function signInByHand(page, { password = student.password, question = 0 } = {}) {
   await page.locator('#user_id').fill(student.userId);
   await page.locator('#password').click();
@@ -53,17 +53,7 @@ async function signInByHand(page, { password = student.password, question = 0 } 
   await getOtp(page);
 }
 
-async function getOtp(page) {
-  await page.getByRole('button', { name: 'Get OTP' }).click();
-  await page.locator('#email_otp1:not([readonly])').waitFor();
-  await page.locator('.swal2-confirm').click();
-}
-
-async function typeOtp(page, fixture) {
-  await page.locator('#email_otp1').fill(fixture.otp);
-  await page.getByRole('button', { name: 'Log in' }).click();
-  await signedIn(page);
-}
+const getOtp = page => page.getByRole('button', { name: 'Get OTP' }).click();
 
 async function signedIn(page) {
   await page.waitForURL(host + home + '?demo=complete', { timeout: 20000 });
@@ -102,8 +92,6 @@ async function run(build) {
     audits++;
     if (capture) screenshots.set(name, await panel.capture());
   }
-  // Clears the 2-minute pause between automatic OTP requests.
-  const allowRequest = () => worker.evaluate(() => chrome.storage.local.remove('lastAttempt'));
   try {
     const id = await worker.evaluate(() => chrome.runtime.id);
     console.log('Chrome', context.browser().version(), 'extension', id);
@@ -144,18 +132,12 @@ async function run(build) {
     check('Open ERP reaches sign-in; nothing is saved or read before a sign-in');
 
     await signInByHand(erp);
-    await tip(erp, 'Details saved');
+    await signedIn(erp);
     const learned = await stored();
     assertSealed(learned.local);
     assert.deepEqual(learned.databases, ['erp-auto-login']);
     assert.equal(fixture.otpRequests, 1);
-    if (capture) screenshots.set('verification-page', await erp.screenshot());
-    panel = await popup(erp, 'Verification required', 'otp');
-    await panel.click(controls('otp'));
-    await panel.closed();
-    assert.equal(await erp.evaluate(() => document.activeElement.id), 'email_otp1');
-    await typeOtp(erp, fixture);
-    check('a manual sign-in that ERP accepts saves the details, sealed');
+    check('a manual Get OTP saves the details, sealed, and signs in with the new OTP from the right Gmail account');
 
     panel = await popup(erp, 'Signed in', 'signed-in');
     await panel.click(controls('close'));
@@ -163,7 +145,7 @@ async function run(build) {
     panel = await popup(page, 'student@example.com', 'saved');
     for (const text of ['Automatic', student.userId, '1 of 3 saved']) assert.ok(await panel.has(text), text);
     await panel.close();
-    check('popup shows the saved roll number and finds the Gmail account that gets ERP mail');
+    check('popup shows the saved roll number and the Gmail account that gets ERP mail');
 
     await erp.goto(host + expired);
     panel = await popup(erp, 'Session expired', 'expired');
@@ -171,28 +153,47 @@ async function run(build) {
     await panel.closed();
     await signedIn(erp);
     assert.equal(fixture.otpRequests, 2);
-    assert.equal(typeof (await stored()).local.lastAttempt, 'number');
-    check('automatic sign-in answers the question, reads the new OTP from the right account and submits');
-
-    // Within the pause nothing is requested until the user asks; ERP's own
-    // resend wait still applies to Try again.
     await erp.goto(host + login);
-    await tip(erp, 'Paused');
-    assert.equal(fixture.otpRequests, 2);
-    await tipButton(erp, 'Try again');
-    await tip(erp, 'Wait a minute between OTP requests, then try again.');
-    await worker.evaluate(() => chrome.storage.local.set({ lastAttempt: Date.now() - 61 * 1000 }));
-    await tipButton(erp, 'Try again');
     await signedIn(erp);
     assert.equal(fixture.otpRequests, 3);
-    check('a second sign-in within 2 minutes waits for Try again, then a minute');
+    assert.ok(!('lastAttempt' in (await stored()).local));
+    check('automatic sign-in answers the question, reads the new OTP and submits, and again right away');
 
-    await allowRequest();
+    // The OTP mail is lost. While the page waits for it, the user selects Get
+    // OTP again and the new OTP is read.
+    fixture.mailTo = 9;
+    await erp.goto(host + login);
+    await erp.locator('#email_otp1:not([readonly])').waitFor();
+    await erp.locator('.swal2-confirm').click();
+    await tip(erp, 'Reading the OTP from Gmail…');
+    if (capture) screenshots.set('verification-page', await erp.screenshot());
+    panel = await popup(erp, 'Verification required', 'otp');
+    await panel.click(controls('otp'));
+    await panel.closed();
+    assert.equal(await erp.evaluate(() => document.activeElement.id), 'email_otp1');
+    fixture.mailTo = 1;
+    await getOtp(erp);
+    await signedIn(erp);
+    assert.equal(fixture.otpRequests, 5);
+    check('Get OTP selected again while the OTP is awaited: the newest OTP is read and submitted');
+
+    // ERP refuses the OTP from Gmail and shows the sign-in page again.
+    fixture.mailCode = '000000';
+    await erp.goto(host + login);
+    await erp.waitForURL(host + login + '?demo=wrong-otp');
+    await tip(erp, 'Sign-in didn’t finish');
+    assert.equal(fixture.otpRequests, 6);
+    fixture.mailCode = null;
+    await tipButton(erp, 'Try again');
+    await signedIn(erp);
+    assert.equal(fixture.otpRequests, 7);
+    check('an OTP that ERP refuses stops automatic sign-in in that tab until Try again');
+
     fixture.signInToGmail();
     await erp.goto(host + login);
     await tip(erp, 'Sign in to Gmail');
     assert.ok(await tipButton(erp, 'Open Gmail', false));
-    assert.equal(fixture.otpRequests, 3, 'no OTP is requested when no Gmail account can be read');
+    assert.equal(fixture.otpRequests, 7, 'no OTP is requested when no Gmail account can be read');
     panel = await popup(page, 'Sign in to Gmail');
     await panel.close();
     fixture.signInToGmail('student@example.com');
@@ -202,7 +203,6 @@ async function run(build) {
     check('signed out of Gmail: no OTP request, then Try again after signing in');
 
     // ERP asks a question with no saved answer: the user answers it once.
-    await allowRequest();
     fixture.question = 1;
     await erp.goto(host + login);
     await tip(erp, 'New security question');
@@ -210,17 +210,14 @@ async function run(build) {
     assert.equal(await erp.inputValue('#password'), student.password);
     await erp.locator('#answer').fill(student.qa[1][1]);
     await getOtp(erp);
-    await tip(erp, 'Details saved');
-    await typeOtp(erp, fixture);
+    await signedIn(erp);
     panel = await popup(page, '2 of 3 saved');
     await panel.close();
-    await allowRequest();
     await erp.goto(host + login);
     await signedIn(erp);
     check('a new security question is answered by hand once, then answered automatically');
 
     // A changed ERP password: ERP refuses it, the user corrects it once.
-    await allowRequest();
     fixture.question = 0;
     fixture.password = 'changed-fixture-password';
     await erp.goto(host + login);
@@ -228,9 +225,7 @@ async function run(build) {
     await erp.locator('.swal2-confirm').click();
     await erp.locator('#password').fill(fixture.password);
     await getOtp(erp);
-    await tip(erp, 'Details saved');
-    await typeOtp(erp, fixture);
-    await allowRequest();
+    await signedIn(erp);
     await erp.goto(host + login);
     await signedIn(erp);
     check('a refused password is corrected by hand once, then used');
@@ -246,7 +241,6 @@ async function run(build) {
     await panel.click(controls('settings'));
     await panel.expect('Settings saved.');
     await panel.expect('Paused');
-    await allowRequest();
     const requests = fixture.otpRequests;
     await panel.click(controls('open'));
     await page.waitForURL(host + login + '?demo=signed-out');
@@ -338,22 +332,19 @@ async function restart(build) {
     browser.fixture.signInToGmail('student@example.com');
     await browser.page.goto(host + login);
     await signInByHand(browser.page);
-    await tip(browser.page, 'Details saved');
+    await signedIn(browser.page);
     await browser.context.close();
     browser = await launch(build, headless);
     const { context, worker, page, fixture } = browser;
     fixture.signInToGmail('other@example.com', 'student@example.com');
     fixture.mailTo = 1;
-    let panel = await actionPopup(context, worker, page);
-    await panel.expect('Found with your next OTP');
+    const panel = await actionPopup(context, worker, page);
+    await panel.expect('student@example.com');
     assert.ok(await panel.has(student.userId));
     const opened = context.waitForEvent('page');
     await panel.click(controls('open'));
     await signedIn(await opened);
     assertSealed((await storage(worker)()).local);
-    panel = await actionPopup(context, worker, page);
-    await panel.expect('student@example.com');
-    await panel.close();
     check('saved details and their key survive a browser restart and sign in automatically');
   } finally {
     await browser.context.close();
@@ -362,7 +353,8 @@ async function restart(build) {
 
 async function upgrade(build) {
   // Install a synthetic 1.4.1 with its data shape: a vault sealed by the same
-  // keystore, the Gmail API client and a cached token. Preserve the public ID.
+  // keystore, the Gmail API client, the last request time and a cached token.
+  // Preserve the public ID.
   const manifestFile = join(build.extension, 'manifest.json');
   const workerFile = join(build.extension, 'background.js');
   const source = await readFile(manifestFile);
@@ -389,14 +381,14 @@ async function upgrade(build) {
     await until(() => worker.evaluate(async () => !(await chrome.storage.local.getKeys()).includes('clientId')),
       'cleanup before opening any popup');
     const { local, session } = await storage(worker)();
-    assert.deepEqual(Object.keys(local).sort(), ['enabled', 'lastAttempt', 'vault']);
+    assert.deepEqual(Object.keys(local).sort(), ['enabled', 'vault']);
     assert.deepEqual(session, []);
     fixture.signInToGmail('student@example.com');
     const panel = await actionPopup(context, worker, page);
     await panel.expect('student@example.com');
     assert.ok(await panel.has('3 of 3 saved'));
     await panel.close();
-    check('same-ID synthetic 1.4.1 upgrade keeps saved details and drops the Gmail API settings');
+    check('same-ID synthetic 1.4.1 upgrade keeps saved details and drops the Gmail API settings and request time');
   } finally {
     await browser.context.close();
   }

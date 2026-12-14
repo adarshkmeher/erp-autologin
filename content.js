@@ -1,9 +1,10 @@
 // Top frame of known ERP pages only. On the sign-in page it does what a person
 // does by hand: roll number, wait for the security question, password and
-// answer, Get OTP, read the OTP from Gmail, Log In. It also learns: when the
-// user selects Get OTP by hand and ERP sends an OTP, the roll number,
-// password, question and answer on the form are saved (encrypted, by the
-// service worker). Elsewhere it reports the page state to the popup.
+// answer, Get OTP, read the OTP from Gmail, Log In. When the user selects Get
+// OTP by hand and ERP sends an OTP, it saves the roll number, password,
+// question and answer on the form (encrypted, by the service worker), then
+// reads that OTP from Gmail and signs in. Elsewhere it reports the page state
+// to the popup.
 (() => {
   if (window !== window.top || location.origin !== 'https://erp.iitkgp.ac.in') return;
   const loginPath = '/SSOAdministration/login.htm';
@@ -95,7 +96,7 @@
   const tips = {
     login: {
       title: 'Sign in once by hand',
-      text: 'Enter your roll number, password and security answer, then select Get OTP. They’re saved, encrypted, when ERP accepts them.',
+      text: 'Enter your roll number, password and security answer, then select Get OTP. When ERP accepts them, they’re saved, encrypted, and the OTP is read from Gmail.',
     },
     verification: {
       title: 'Verification required', text: 'Enter your one-time password in ERP’s OTP field.',
@@ -250,22 +251,24 @@
     return match ? match.a : null;
   }
 
-  async function requestOtp(manual) {
+  // The service worker marks this tab while an OTP the extension requested or
+  // entered has not led to the dashboard. Loading the sign-in page then
+  // doesn't start another automatic sign-in, so an OTP that ERP refuses can't
+  // cause a loop of requests.
+  const pending = value => send({ type: 'pending', value });
+
+  async function requestOtp() {
     const otpInput = byId('email_otp1');
     // Clear what an earlier request on this page left behind, so the outcome
     // read below belongs to this request.
     document.querySelector('.swal2-confirm')?.click();
     otpInput.readOnly = true;
-    const request = await send({ type: 'attempt', manual });
-    if (request.wait) {
-      throw new Stop('Paused', manual
-        ? 'Wait a minute between OTP requests, then try again.'
-        : 'An OTP was requested less than 2 minutes ago.', [['Try again', tryAgain]]);
-    }
+    const request = await send({ type: 'attempt', at: Date.now() });
     if (request.noMail) {
       throw new Stop('Sign in to Gmail', 'Sign in to the Gmail account that gets ERP mail in this browser, then try again.',
         [['Open Gmail', openGmail], ['Try again', tryAgain]]);
     }
+    await pending(true);
     byId('getotp').click();
     const outcome = await waitFor(() => {
       if (!otpInput.readOnly) return 'sent';
@@ -278,15 +281,27 @@
       [['Try again', tryAgain]]);
   }
 
-  async function waitForOtp({ since, known }) {
+  // Polls Gmail for the OTP of `request`, enters it and submits the form.
+  // Stops quietly once `current` turns false.
+  async function enterOtp(request, current = () => true) {
+    show('Signing in', 'Reading the OTP from Gmail…');
     const deadline = Date.now() + OTP_WAIT_MS;
-    while (Date.now() < deadline) {
-      const found = await send({ type: 'checkOtp', since, known });
-      if (found?.otp) return found.otp;
-      await sleep(OTP_POLL_MS);
+    let otp;
+    while (!otp) {
+      if (Date.now() >= deadline) {
+        throw new Stop('No OTP mail yet', 'Type the OTP from your mail, or try again.',
+          [['Open Gmail', openGmail], ['Try again', tryAgain]]);
+      }
+      const found = await send({ type: 'checkOtp', since: request.since, known: request.known });
+      if (!current()) return;
+      otp = found?.otp;
+      if (!otp) await sleep(OTP_POLL_MS);
     }
-    throw new Stop('No OTP mail yet', 'Type the OTP from your mail, or try again.',
-      [['Open Gmail', openGmail], ['Try again', tryAgain]]);
+    setValue(byId('email_otp1'), otp);
+    document.querySelector('.swal2-confirm')?.click();
+    show('Signing in', 'Verifying the OTP…');
+    await pending(true);
+    byId('loginFormSubmitButton').click();
   }
 
   let running = false;
@@ -296,6 +311,10 @@
     try {
       const saved = await send({ type: 'credentials' });
       if (!saved?.userId || !saved.password) return;
+      if (!manual && await pending()) {
+        throw new Stop('Sign-in didn’t finish', 'ERP returned to the sign-in page. Select Try again, or sign in by hand.',
+          [['Try again', tryAgain]]);
+      }
       if (!['loginForm', 'user_id', 'password', 'question', 'answer', 'getotp', 'email_otp1', 'loginFormSubmitButton']
         .every(id => byId(id))) {
         throw new Stop('Unexpected page', 'The ERP sign-in page looks different. Sign in by hand.');
@@ -312,29 +331,28 @@
       }
       setValue(byId('answer'), answer);
       show('Signing in', 'Requesting an OTP…');
-      const request = await requestOtp(manual);
-      show('Signing in', 'Reading the OTP from Gmail…');
-      const otp = await waitForOtp(request);
-      setValue(byId('email_otp1'), otp);
-      document.querySelector('.swal2-confirm')?.click();
-      show('Signing in', 'Verifying the OTP…');
-      byId('loginFormSubmitButton').click();
+      await enterOtp(await requestOtp());
     } catch (error) {
-      if (error instanceof Stop) show(error.title, error.message, 'error', error.actions);
-      else show('Couldn’t sign in', 'Reload the page to try again, or sign in by hand.', 'error', [['Try again', tryAgain]]);
+      stopped(error);
     } finally {
       running = false;
     }
   }
 
-  // ---- learning from a manual Get OTP ---------------------------------------
+  function stopped(error) {
+    if (error instanceof Stop) show(error.title, error.message, 'error', error.actions);
+    else show('Couldn’t sign in', 'Reload the page to try again, or sign in by hand.', 'error', [['Try again', tryAgain]]);
+  }
 
-  // Each manual click gets a number. Only the latest click may save, so a
-  // rejected earlier attempt cannot overwrite a corrected retry.
-  let learnSeq = 0;
+  // ---- a manual Get OTP ---------------------------------------------------
 
-  async function learnFromManualClick(event) {
-    // This script's own clicks are not trusted events.
+  // Each manual click gets a number. Only the latest click may save or sign
+  // in, so a rejected earlier attempt cannot overwrite a corrected retry.
+  let clicks = 0;
+
+  async function manualGetOtp(event) {
+    // This script's own clicks are not trusted events. While it signs in, its
+    // OTP check also finds the OTP of a manual resend: it takes the newest.
     if (!event.isTrusted || running || !prefs?.enabled || !event.target.closest?.('#getotp')) return;
     const otpInput = byId('email_otp1');
     if (!otpInput) return;
@@ -348,32 +366,49 @@
     // Lock the OTP box before anything yields, so the unlock seen below is
     // ERP's answer to this click. ERP unlocks it only after it accepts the
     // password and answer.
-    const mine = ++learnSeq;
+    const mine = ++clicks;
+    const current = () => mine === clicks;
     document.querySelector('.swal2-confirm')?.click();
     otpInput.readOnly = true;
+    // List the OTP mails Gmail holds now, while ERP sends the new one.
+    const listed = send({ type: 'attempt', at: Date.now() }).catch(() => null);
     const outcome = await waitFor(() => {
-      if (mine !== learnSeq) return 'superseded';
+      if (!current()) return 'superseded';
       if (!otpInput.readOnly) return 'sent';
       if (document.querySelector('.swal2-popup.swal2-icon-error')) return 'rejected';
       return null;
     }, 20000);
-    if (outcome !== 'sent' || mine !== learnSeq) return;
+    if (outcome !== 'sent' || !current() || running) return;
+    running = true;
     try {
-      const result = await send({ type: 'learn', seen });
-      if (!result) return;
-      prefs.saved = true;
-      if (result.accounts) {
-        show('Details saved', 'Type this OTP yourself. Next time ERP Auto Login signs you in.', 'ok');
-      } else {
-        show('Details saved', 'Type this OTP yourself. To read the next one, sign in to Gmail in this browser.', 'ok',
-          [['Open Gmail', openGmail]]);
+      let saved;
+      try {
+        saved = await send({ type: 'learn', seen });
+        // Automatic sign-in was turned off meanwhile.
+        if (!saved) return;
+        prefs.saved = true;
+      } catch {
+        saved = false;
       }
-    } catch {
-      show('Couldn’t save details', 'Your sign-in continues. Try again next time.', 'error');
+      const request = await listed;
+      if (!current()) return;
+      const kept = saved ? 'Your details are saved.' : 'Your details couldn’t be saved.';
+      if (!request) {
+        throw new Stop('Couldn’t read Gmail', `${kept} Type the OTP from your mail.`, [['Open Gmail', openGmail]]);
+      }
+      if (request.noMail) {
+        throw new Stop('Sign in to Gmail', `${kept} Type this OTP yourself, or sign in to the Gmail account that gets ERP mail in this browser and try again.`,
+          [['Open Gmail', openGmail], ['Try again', tryAgain]]);
+      }
+      await enterOtp(request, current);
+    } catch (error) {
+      if (current()) stopped(error);
+    } finally {
+      running = false;
     }
   }
 
-  document.addEventListener('click', learnFromManualClick, true);
+  document.addEventListener('click', manualGetOtp, true);
 
   // ---- page state -------------------------------------------------------------
 
@@ -384,6 +419,7 @@
       dismissed = undefined;
       state = next;
       if (chrome.runtime?.id) chrome.runtime.sendMessage({ type: 'pageChanged' }).catch(() => {});
+      if (state === 'dashboard') pending(false).catch(() => {});
     }
     render();
     if (!started && state === 'login' && prefs?.enabled && prefs.saved) {

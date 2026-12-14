@@ -1,9 +1,10 @@
 export const HOME = 'https://erp.iitkgp.ac.in/IIT_ERP3/home.htm';
 export const GMAIL = 'https://mail.google.com/mail/u/0/';
 const preferenceKeys = ['enabled', 'newTab'];
-// Settings of older versions that nothing reads any more. The Google client and
-// Gmail search went with the Gmail API in 2.0.0; "portal" was a 2.0.0 preview.
-const obsoleteKeys = ['clientId', 'gmailQuery', 'portal'];
+// Data of older versions that nothing reads any more. The Google client and
+// Gmail search went with the Gmail API in 2.0.0; "portal" was a 2.0.0 preview;
+// "lastAttempt" timed the pause between OTP requests, gone in 2.0.0.
+const obsoleteKeys = ['clientId', 'gmailQuery', 'portal', 'lastAttempt'];
 
 export function preferences(data) {
   return {

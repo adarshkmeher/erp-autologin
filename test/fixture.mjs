@@ -42,11 +42,12 @@ export async function installFixture(context) {
   const [style, welcome, form, dashboard, logout] = await Promise.all(
     ['portal.css', 'start.html', 'login.html', 'dashboard.html', 'expired.html'].map(read));
   // gmail: the accounts signed in to Gmail, in account order.
-  // mailTo: the index of the account that receives ERP mail. password: set
-  // to make ERP expect a changed password.
+  // mailTo: the index of the account that receives ERP mail; an index with
+  // no account loses the mail. mailCode: set to mail a code ERP won't accept.
+  // password: set to make ERP expect a changed password.
   const fixture = {
     active: false, launches: 0, unexpected: [], question: 0, password: null, otp: null, otpRequests: 0, mailTo: 0, mailDelay: 0,
-    gmail: [], feedReads: 0, seq: 1,
+    mailCode: null, gmail: [], feedReads: 0, seq: 1,
   };
   fixture.signInToGmail = (...addresses) => {
     fixture.gmail = addresses.map(address => ({ address, mail: [] }));
@@ -105,7 +106,7 @@ export async function installFixture(context) {
       if (!ok) return route.fulfill({ contentType: 'text/plain', body: 'ERROR' });
       fixture.otpRequests++;
       fixture.otp = String(100000 + Math.floor(Math.random() * 900000));
-      const code = fixture.otp;
+      const code = fixture.mailCode ?? fixture.otp;
       setTimeout(() => fixture.receive(fixture.mailTo,
         `OTP for Sign In in ERP Portal of IIT Kharagpur is ${code}`), fixture.mailDelay);
       return route.fulfill({ contentType: 'text/plain', body: 'SENT' });

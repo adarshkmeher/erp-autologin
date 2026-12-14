@@ -16,7 +16,7 @@ function storage(data, session) {
   };
 }
 
-test('upgrade keeps the vault and cooldown, drops the Gmail API settings and token', async () => {
+test('upgrade keeps the vault, drops the Gmail API settings, the request time and the token', async () => {
   const data = {
     enabled: false, lastAttempt: 1, vault: { v: 1 }, clientId: 'fixture', gmailQuery: 'fixture',
     portal: 'iit-kgp', newTab: 'true',
@@ -24,7 +24,7 @@ test('upgrade keeps the vault and cooldown, drops the Gmail API settings and tok
   const session = { token: { value: 'fixture' } };
   const area = storage(data, session);
   await migrate(area);
-  assert.deepEqual(data, { enabled: false, lastAttempt: 1, vault: { v: 1 } });
+  assert.deepEqual(data, { enabled: false, vault: { v: 1 } });
   assert.deepEqual(session, {});
   assert.equal(area.local.accessLevel, 'TRUSTED_CONTEXTS');
   assert.deepEqual(await readPreferences(area.local), { enabled: false, newTab: true });

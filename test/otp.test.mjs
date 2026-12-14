@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CLOCK_SLACK_MS, ERP_SENDER, decodeEntities, erpOtp, extractOtp, feedUrl, newestOtp, otpKeys, parseFeed, readAccounts,
+  CLOCK_SLACK_MS, ERP_SENDER, decodeEntities, erpOtp, extractOtp, feedUrl, knownBefore, newestOtp, otpKeys, parseFeed,
+  readAccounts,
 } from '../otp.js';
 
 const entry = ({ id, title, summary = '', issued, from = ERP_SENDER }) => `
@@ -122,7 +123,20 @@ test('with several accounts, the new OTP is taken from whichever account receive
     feed('student@kgpian.iitkgp.ac.in', [otpMail('502', '654321', '2026-12-14T15:05:20Z'), otpMail('501', '222222', '2026-12-14T15:05:10Z'), old]),
   ]);
   assert.deepEqual(newestOtp(await readAccounts(fresh.fetch), since, known),
-    { otp: '654321', issued: Date.parse('2026-12-14T15:05:20Z'), address: 'student@kgpian.iitkgp.ac.in' });
+    {
+      otp: '654321', issued: Date.parse('2026-12-14T15:05:20Z'), address: 'student@kgpian.iitkgp.ac.in',
+      key: 'student@kgpian.iitkgp.ac.in tag:gmail.google.com,2004:502',
+    });
+});
+
+test('a mail that arrives while Gmail is read after a manual Get OTP is still the new OTP', async () => {
+  const click = Date.parse('2026-12-14T15:05:00.600Z');
+  const accounts = await readAccounts(fakeGmail([feed('a@b.c', [
+    otpMail('3', '333333', '2026-12-14T15:05:00Z'), otpMail('2', '222222', '2026-12-14T15:04:59Z'),
+  ])]).fetch);
+  const known = knownBefore(accounts, click);
+  assert.deepEqual(known, ['a@b.c tag:gmail.google.com,2004:2'], 'Gmail gives whole seconds: the click’s second may be new');
+  assert.equal(newestOtp(accounts, click, known)?.otp, '333333');
 });
 
 test('an unseen OTP mail from well before the request is ignored', async () => {

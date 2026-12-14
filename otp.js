@@ -77,24 +77,34 @@ export async function readAccounts(fetch, preferred = '') {
   return accounts.sort((a, b) => (b.address === wanted) - (a.address === wanted));
 }
 
-// "address id" for every ERP OTP mail now listed, across all accounts.
-export const otpKeys = (accounts) => accounts.flatMap((account) =>
-  account.entries.filter(erpOtp).map((entry) => `${account.address} ${entry.id}`));
+const keyOf = (account, entry) => `${account.address} ${entry.id}`;
+
+// "address id" for every ERP OTP mail now listed that Gmail received before
+// `before` (ms), across all accounts.
+export const otpKeys = (accounts, before = Infinity) => accounts.flatMap((account) =>
+  account.entries.filter((entry) => erpOtp(entry) && entry.issued < before).map((entry) => keyOf(account, entry)));
+
+// The OTP mails already in Gmail when an OTP is requested at `since` (ms).
+// When the user selects Get OTP, ERP sends the mail while Gmail is read, so a
+// mail received after the click is left out. Gmail gives whole seconds: one
+// from the second before the click may be new too.
+export const knownBefore = (accounts, since) => otpKeys(accounts, since - 1000);
 
 // This computer's clock and Gmail's can disagree, so the time cut is loose and
 // the list of already-known mails does the exact work.
 export const CLOCK_SLACK_MS = 5 * 60 * 1000;
 
 // The newest ERP OTP mail that is not in `known` and arrived around or after
-// `since` (ms), with the account it arrived in.
+// `since` (ms), with the account it arrived in and its key.
 export function newestOtp(accounts, since, known) {
   const cutoff = since - CLOCK_SLACK_MS;
   let best = null;
   for (const account of accounts) {
     for (const entry of account.entries) {
       const otp = erpOtp(entry);
-      if (!otp || entry.issued < cutoff || known.includes(`${account.address} ${entry.id}`)) continue;
-      if (!best || entry.issued > best.issued) best = { otp, issued: entry.issued, address: account.address };
+      const key = keyOf(account, entry);
+      if (!otp || entry.issued < cutoff || known.includes(key)) continue;
+      if (!best || entry.issued > best.issued) best = { otp, issued: entry.issued, address: account.address, key };
     }
   }
   return best;

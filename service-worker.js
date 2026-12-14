@@ -2,14 +2,11 @@ import { choices, migrate, readPreferences } from './preferences.js';
 import { browserVault } from './keystore.js';
 import { VaultError } from './vault.js';
 import { mergeLearned } from './learn.js';
-import { newestOtp, otpKeys, readAccounts } from './otp.js';
+import { knownBefore, newestOtp, otpKeys, readAccounts } from './otp.js';
 
 const { local } = chrome.storage;
 const vault = browserVault();
 const ERP = 'https://erp.iitkgp.ac.in';
-// One automatic OTP request per 2 minutes; ERP's own resend wait for "Try again".
-const COOLDOWN_MS = 2 * 60 * 1000;
-const RESEND_MS = 60 * 1000;
 
 let ready;
 function initialize() {
@@ -23,6 +20,10 @@ function initialize() {
 const start = () => { initialize().catch(() => {}); };
 chrome.runtime.onInstalled.addListener(start);
 chrome.runtime.onStartup.addListener(start);
+
+chrome.tabs.onRemoved.addListener(tabId => {
+  chrome.storage.session.remove('pending' + tabId).catch(() => {});
+});
 
 async function activeTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -88,24 +89,30 @@ const content = {
     const { userId, password, qa } = await secrets();
     return { userId, password, qa };
   },
-  // Checks the cooldown, then lists the OTP mails Gmail already holds, so only
-  // a newer one is taken as this request's OTP. The message queue serializes
-  // attempts from all tabs.
-  async attempt({ manual }) {
-    const { lastAttempt = 0 } = await local.get('lastAttempt');
-    if (Date.now() - lastAttempt < (manual ? RESEND_MS : COOLDOWN_MS)) return { wait: true };
+  // Lists the OTP mails Gmail already held when an OTP was requested at `at`
+  // (ms, this minute), so only a newer one is taken as that request's OTP.
+  async attempt({ at }) {
+    const now = Date.now();
+    const since = Number.isFinite(at) ? Math.min(now, Math.max(at, now - 60 * 1000)) : now;
     const accounts = await mailAccounts();
     if (!accounts.length) return { noMail: true };
-    const since = Date.now();
-    await local.set({ lastAttempt: since });
-    return { since, known: otpKeys(accounts) };
+    return { since, known: knownBefore(accounts, since) };
   },
   async checkOtp({ since, known }) {
     if (!Number.isFinite(since) || !Array.isArray(known)) throw new Error('Invalid request');
-    const found = newestOtp(await mailAccounts(), since, known);
+    // OTP mails entered before, kept in memory until the browser closes, so
+    // one is never entered twice.
+    const { used = [] } = await chrome.storage.session.get('used');
+    const found = newestOtp(await mailAccounts(), since, [...known, ...used]);
     if (!found) return null;
-    // Remember the account, so it is read first next time.
-    await vault.update(saved => saved.gmailUser === found.address ? null : { ...saved, gmailUser: found.address });
+    await chrome.storage.session.set({ used: [found.key, ...used].slice(0, 20) });
+    // Remember the account, so it is read first next time. A vault that can't
+    // be decrypted doesn't stop this sign-in.
+    try {
+      await vault.update(saved => saved.gmailUser === found.address ? null : { ...saved, gmailUser: found.address });
+    } catch (error) {
+      if (!(error instanceof VaultError)) throw error;
+    }
     return { otp: found.otp };
   },
   // Details from a manual sign-in that ERP accepted (it sent an OTP).
@@ -120,7 +127,16 @@ const content = {
       const fresh = mergeLearned({ userId: '', password: '', qa: [], gmailUser: '' }, seen);
       if (fresh) await vault.write(fresh);
     }
-    return { accounts: (await mailAccounts()).length };
+    return {};
+  },
+  // Whether the extension's last OTP request or entry in this tab hasn't yet
+  // reached the dashboard. A boolean `value` sets it first.
+  async pending({ value }, sender) {
+    const key = 'pending' + sender.tab.id;
+    if (value === true) await chrome.storage.session.set({ [key]: true });
+    else if (value === false) await chrome.storage.session.remove(key);
+    else if (value !== undefined) throw new Error('Invalid request');
+    return Boolean((await chrome.storage.session.get(key))[key]);
   },
   async review(message, sender) {
     if (sender.tab.id !== await activeTab()) throw new Error('Inactive tab');
@@ -136,10 +152,10 @@ async function popupRequest(message) {
       await local.set(choices(message));
       break;
     case 'forget':
-      await local.remove(['vault', 'lastAttempt']);
+      await local.remove('vault');
       break;
     case 'reset':
-      await local.clear();
+      await Promise.all([local.clear(), chrome.storage.session.clear()]);
       break;
     case 'mail':
       return mailStatus();
