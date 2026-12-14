@@ -1,1 +1,3 @@
-dist/
+dist/*
+!dist/erp-auto-login-2.0.0.zip
+node_modules/

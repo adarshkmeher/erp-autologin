@@ -1,0 +1,45 @@
+@font-face { font-family: Inter; src: url('/inter.woff2') format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f7fd; color: #122749; font: 16px/1.5 Inter, system-ui, sans-serif; }
+header, .brand, nav, .course { display: flex; align-items: center; }
+header, nav { padding: 20px 8%; justify-content: space-between; background: white; border-bottom: 1px solid #dde4ef; }
+nav { background: #143266; justify-content: flex-start; gap: 40px; font-size: 15px; color: #e8f2ff; }
+nav a { font-weight: 650; color: white; text-underline-offset: 5px; }
+nav a:last-child { margin-left: auto; }
+.brand { gap: 12px; font-size: 21px; letter-spacing: -.6px; font-weight: 700; }
+.seal { background: #1a4eb2; color: white; border-radius: 50%; padding: 4px 12px; font-family: Georgia, serif; }
+small { font-size: 14px; color: #526684; font-weight: 500; letter-spacing: 0; }
+.demo { border-radius: 6px; padding: 7px 12px; font-size: 13px; background: #fff1d4; color: #824808; }
+main { width: min(84%, 1120px); margin: 65px auto; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 42px; letter-spacing: -1.7px; line-height: 1.2; }
+h2 { font-size: 20px; letter-spacing: -.5px; margin-bottom: 20px; }
+h3 { font-size: 16px; margin-top: 24px; }
+p { color: #526684; margin-top: 8px; }
+.kicker { color: #2658b6; font-weight: 680; font-size: 14px; margin: 0 0 12px; }
+section { display: grid; grid-template-columns: 1.6fr 1fr; gap: 25px; margin-top: 34px; }
+section > div, .sign-in > div, .welcome {
+  background: #fff; padding: 30px; border-radius: 18px; border: 1px solid #dfe7f3;
+  box-shadow: 0 8px 18px #132c5106;
+}
+.course { border-top: 1px solid #e7edf6; gap: 20px; padding: 21px 0; font-size: 15px; }
+.course b { font-weight: 580; }
+time { padding: 6px 10px; color: #2458c1; background: #e8f1ff; font-weight: 600; border-radius: 6px; }
+.course small { margin-left: auto; }
+.updates p { font-size: 15px; }
+.sign-in, .welcome { max-width: 480px; margin: 42px auto; }
+.welcome { max-width: 640px; }
+.sign-in h1, .welcome h1 { font-size: 32px; letter-spacing: -1px; }
+.sign-in p { font-size: 14px; }
+label { display: block; margin-top: 17px; font-size: 14px; font-weight: 600; }
+input, button, .button {
+  display: block; width: 100%; font: inherit; padding: 12px 16px; border-radius: 9px;
+  border: 1px solid #c3cfe2; margin-top: 6px; font-weight: 420; color: #132c51;
+}
+button, .button { font-weight: 620; background: #144db4; color: white; border: 0; cursor: pointer; margin-top: 24px; text-align: center; text-decoration: none; }
+input:focus { outline: 3px solid #81adff; }
+input[readonly] { background: #f2f5fa; }
+.sign-in .question { margin: 17px 0 0; color: #475972; }
+.swal2-container { position: fixed; inset: 0; display: grid; place-items: center; background: #0f203c55; }
+.swal2-popup { background: white; border-radius: 14px; padding: 24px; width: 320px; text-align: center; }
+.swal2-popup button { margin-top: 16px; }

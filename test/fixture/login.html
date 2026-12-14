@@ -1,0 +1,51 @@
+<main class="sign-in">
+  <div>
+    <p class="kicker">Student portal</p>
+    <h1 id="step">Sign in to ERP</h1>
+    <p id="guidance">Local demo with sample data. Never enter real account details.</p>
+    <!-- Same ids and behaviour as ERP: the security question loads when the
+         roll number loses focus, the answer and OTP fields stay read-only
+         until ERP unlocks them, and errors appear in a SweetAlert2 dialog. -->
+    <form id="loginForm" onsubmit="return false">
+      <label>User ID<input id="user_id" type="text" autocomplete="username" placeholder="Sample student" /></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Demo only" /></label>
+      <p class="question">Security question: <span id="question"></span></p>
+      <label>Security answer<input id="answer" type="password" autocomplete="off" placeholder="Demo only" readonly /></label>
+      <button id="getotp" type="button">Get OTP</button>
+      <label>One-time password (OTP)<input id="email_otp1" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP" readonly></label>
+      <button id="loginFormSubmitButton" type="button">Log in</button>
+    </form>
+  </div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  function notice(kind, text) {
+    document.querySelector('.swal2-container')?.remove();
+    const box = document.createElement('div');
+    box.className = 'swal2-container';
+    box.innerHTML = `<div class="swal2-popup swal2-icon-${kind}" role="dialog">
+      <div class="swal2-html-container"></div><button type="button" class="swal2-confirm">OK</button></div>`;
+    box.querySelector('.swal2-html-container').textContent = text;
+    box.querySelector('.swal2-confirm').onclick = () => box.remove();
+    document.body.append(box);
+  }
+  byId('user_id').addEventListener('blur', async () => {
+    byId('answer').readOnly = true;
+    if (!byId('user_id').value.trim()) return;
+    const response = await fetch('/SSOAdministration/getSecurityQues.htm');
+    byId('question').textContent = await response.text();
+    byId('answer').readOnly = false;
+  });
+  byId('getotp').onclick = async () => {
+    const query = new URLSearchParams({
+      user_id: byId('user_id').value, password: byId('password').value, answer: byId('answer').value,
+    });
+    const reply = await (await fetch('/SSOAdministration/getEmilOTP.htm?' + query)).text();
+    if (reply !== 'SENT') return notice('error', 'Invalid password or security answer.');
+    byId('email_otp1').readOnly = false;
+    notice('success', 'OTP sent to your registered email.');
+  };
+  byId('loginFormSubmitButton').onclick = () => {
+    location.replace('/SSOAdministration/auth.htm?' + new URLSearchParams({ otp: byId('email_otp1').value }));
+  };
+</script>
