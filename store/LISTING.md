@@ -1,183 +1,67 @@
-# Chrome Web Store listing
+# Chrome Web Store listing for 2.0.0
 
-Everything to paste into the Chrome Web Store Developer Dashboard
-(<https://chrome.google.com/webstore/devconsole>) for **IIT KGP ERP Auto Login**.
+Prepared for review. Nothing has been uploaded. The [existing listing](https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj) showed 1.4.1 on 14 December 2026. This build reads the OTP from the Gmail signed in to the browser instead of the Gmail API. Use the same item for an update so existing installations can run the migration.
 
-Build the upload with `tool/package.sh`. It writes `dist/erp-auto-login-<version>.zip`.
+## Store copy
 
-## Before the first upload
+**Name**
 
-1. **Developer account.** Register once (US$5 fee) and verify the contact email.
-   Declare yourself a **non-trader** (you do not sell anything).
-2. **Gmail scope.** `gmail.readonly` is a *restricted* Google scope. While the
-   OAuth consent screen is in **Testing**, only the test users listed there
-   (at most 100) can connect Gmail. Everyone else gets "Access blocked".
-   To let anyone use it, the Google Cloud project needs OAuth verification for
-   a restricted scope, which includes a yearly third-party security assessment
-   (CASA). Until then, publish as **Unlisted** or **Private** and add each user
-   as a test user.
-3. **Extension ID.** The store rejects a manifest with a `key` field, so
-   `tool/package.sh` removes it. The store then gives the extension a new ID.
-   After the first upload, copy the new ID from the dashboard and add this
-   redirect URI to the OAuth client in Google Cloud Console
-   (APIs & Services → Credentials → the Web client):
-   `https://<new-id>.chromiumapp.org/`
-   Without it, "Connect Gmail" fails with `redirect_uri_mismatch` for store
-   installs. Keep the old URI for the unpacked developer copy.
-   Optional: to give the unpacked copy the store ID too, copy the public key
-   from the dashboard's **Package** tab into `key` in `manifest.json`.
-4. **OAuth consent screen.** Set the home page to `https://erp.tryclarity.in/`,
-   the privacy policy to `https://erp.tryclarity.in/privacy` and the terms to
-   `https://erp.tryclarity.in/terms`.
+ERP Auto Login
 
-## Package tab
+**Summary**
 
-Upload `dist/erp-auto-login-1.4.0.zip`.
+Signs you in to IIT Kharagpur ERP: fills in your saved details and reads the OTP from the Gmail signed in to your browser.
 
-## Store listing tab
+**Description**
 
-**Name** (from the manifest): IIT KGP ERP Auto Login
+Sign in to ERP without typing anything.
 
-**Summary** (from the manifest, 78 of 132 characters):
-Fills the IIT Kharagpur ERP login form, reads the OTP from Gmail and signs in.
+ERP Auto Login signs you in to the IIT Kharagpur student portal. It enters your roll number, password and security answer, asks ERP for an OTP, reads the code from the ERP mail in your Gmail and finishes the sign-in.
 
-**Description:**
+Getting started
 
-```
-Signing in to the IIT Kharagpur ERP takes a roll number, a password, a security question and an OTP from your mail. This extension does all of it for you.
+1. Sign in to Gmail in this browser with the account that receives ERP mail. Several signed-in accounts are fine: the extension finds the one that gets the OTP.
+2. Pin ERP Auto Login and select Open ERP.
+3. Sign in on ERP once by hand: roll number, password, security answer, then Get OTP. When ERP sends the OTP, your details are saved.
+4. ERP asks one of three security questions. Each answer is saved the first time you type it.
 
-When the ERP login page opens, the extension:
-• fills in your roll number and password;
-• answers the security question that ERP asks, from the answers you saved;
-• presses "Get OTP", finds the OTP mail in your Gmail and reads the code;
-• types the OTP and presses "Log In".
+Next time, open ERP and the extension signs you in. Turn automatic sign-in off at any time in Settings.
 
-Safe by design
-• It tries at most once every 2 minutes, so a failed login never floods you with OTPs. A "Try again" button lets you retry by hand.
-• If ERP asks a question you have not answered yet, it waits for you to type the answer once, and saves it.
-• You can switch automatic login off at any time with one switch.
+Privacy and settings
 
-Your data stays with you
-• Your ERP details are stored only in your own Chrome profile, encrypted with AES-GCM.
-• Gmail access is read-only and is used only to find the ERP OTP mail.
-• No server, no analytics, no tracking. Nothing is sold or shared.
+Your roll number, password and security answers stay on this device, encrypted with a key the browser keeps for this extension. To read the OTP, the extension opens the Gmail feed of the accounts signed in to this browser and takes the code from ERP’s mail. It needs no Google sign-in prompt and no Gmail API permission. Other mail is read in memory only, never stored or sent. It uses no analytics. Open Settings to remove your saved details or reset everything.
 
-Set up
-1. Click the extension icon to open its settings.
-2. Press "Open ERP login" and log in by hand once. Your details are saved when ERP sends the OTP.
-3. Press "Sign in with Google" and allow read-only access.
-That is all: next time ERP signs you in by itself.
+Upgrading from version 1? Your saved details are kept. The extension no longer uses the Gmail API, so you can remove its old access in your Google Account.
 
-Your ERP details are encrypted (AES-GCM) in your Chrome profile. Anyone who can use your Chrome profile can still use the extension to sign in as you, so do not use it on a shared or public computer.
+Supports only the IIT Kharagpur ERP at erp.iitkgp.ac.in. This is an independent tool, unaffiliated with IIT Kharagpur. Screenshots show local demo data.
 
-This is an unofficial tool. IIT Kharagpur and the ERP team did not make it and do not support it.
+## Developer dashboard notes
 
-Privacy policy: https://erp.tryclarity.in/privacy
-Terms of service: https://erp.tryclarity.in/terms
-```
+- **Language** English. **Category** Productivity, Tools.
+- **Single purpose** Sign IIT Kharagpur students in to ERP with their saved details and the OTP that ERP mails them.
+- **Storage** The extension saves the roll number, password, security answers and the Gmail address that received the last OTP, encrypted with AES-GCM under a non-extractable key in IndexedDB, plus two boolean preferences and the time of the last OTP request.
+- **Site access** The top-level page script runs on four paths at https://erp.iitkgp.ac.in, including their query variants. On the sign-in page it fills in the form, requests the OTP and submits it. When the user selects Get OTP by hand and ERP sends an OTP, it saves the details on the form. Host access to https://mail.google.com lets the service worker read the Atom feed of the Gmail accounts signed in to the browser, to find ERP’s OTP mail.
+- **Remote code** None. All runtime code, the font and visual assets are local. No analytics, developer backend, Google API or external login service is used by the extension.
+- **Data practices** Review the current form against [the implemented policy](../site/privacy/index.html). The extension stores authentication information (roll number, password, security answers) locally, encrypted, and reads the subject of ERP’s OTP mail. Nothing leaves the device except requests to ERP and to Gmail’s own feed, sent by the browser with its own session. Avoid copying disclosures for version 1.4.
+- **URLs to verify before submission** The repository previously used `https://erp.tryclarity.in/`, `/privacy` and `/terms`. Confirm control and serve the correct policies before entering public URLs. Verify a working support channel with the publisher. Never submit localhost addresses.
 
-**Category:** Productivity → Tools
+## Reviewer instructions
 
-**Language:** English
+Open the toolbar popup and check the IIT Kharagpur destination. Select Open ERP. The portal shows its own sign-in form if you have no session. You can also choose Check current tab on an unrelated page, inspect the privacy explanation, or reset everything without signing in.
 
-**Graphic assets** (all in `store/`):
+Use an institution-approved test account for authenticated review, with its mailbox signed in to Gmail in the same browser. Sign in by hand once and select Get OTP. After ERP sends the OTP, the page shows Details saved. Sign out, open ERP again and watch the extension sign in. Check Settings to remove the saved details. Never include credentials or codes in review notes or recordings. The fixture and demo are separate from the uploaded ZIP.
 
-| Field | File | Size |
-|---|---|---|
-| Store icon | `store-icon-128.png` | 128 × 128 |
-| Screenshot 1 | `screenshot-1-settings.png` | 1280 × 800 |
-| Screenshot 2 | `screenshot-2-how-it-works.png` | 1280 × 800 |
-| Small promo tile | `promo-small-440x280.png` | 440 × 280 |
-| Marquee promo tile (optional) | `promo-marquee-1400x560.png` | 1400 × 560 |
+## Assets
 
-**Official URL:** `https://erp.tryclarity.in` (verified in Google Search
-Console with the same Google account as the developer account).
+| File | Pixels | Content |
+| --- | --- | --- |
+| [Store icon](store-icon-128.png) | 128 × 128 | Extension mark |
+| [Screenshot 1](screenshot-1-return.png) | 1280 × 800 | Saved portal |
+| [Screenshot 2](screenshot-2-setup.png) | 1280 × 800 | Portal confirmation |
+| [Screenshot 3](screenshot-3-verification.png) | 1280 × 800 | OTP guidance, empty field |
+| [Screenshot 4](screenshot-4-dashboard.png) | 1280 × 800 | Verified demo dashboard |
+| [Screenshot 5](screenshot-5-settings.png) | 1280 × 800 | Settings and removal |
+| [Small promo](promo-small-440x280.png) | 440 × 280 | Brand and campus |
+| [Marquee](promo-marquee-1400x560.png) | 1400 × 560 | Brand and campus |
 
-**Homepage URL:** `https://erp.tryclarity.in/`
-
-**Support URL:** `https://erp.tryclarity.in/` (or a support email or GitHub
-issues page, if you have one).
-
-**Mature content:** No.
-
-## Privacy practices tab
-
-**Single purpose:**
-
-```
-Sign the user in to the IIT Kharagpur ERP (erp.iitkgp.ac.in) automatically: fill the login form with the user's saved details, read the sign-in OTP from the user's Gmail, and submit the form.
-```
-
-**Permission justifications:**
-
-`storage`:
-```
-Stores the user's ERP roll number, password, security questions and answers, and Gmail address in chrome.storage.local, encrypted with AES-GCM (256-bit, non-extractable WebCrypto key), so the extension can fill the ERP login form. Also stores settings (on/off, time of last attempt) in chrome.storage.local, and the short-lived Gmail access token in chrome.storage.session.
-```
-
-`unlimitedStorage`:
-```
-Keeps the encryption key for the user's saved ERP details in the extension's IndexedDB safe from eviction under storage pressure. If Chrome evicted the key, the encrypted details could no longer be read. The extension stores only a few kilobytes.
-```
-
-`identity`:
-```
-Uses chrome.identity.launchWebAuthFlow to let the user sign in with Google and grant read-only Gmail access, which the extension needs to read the ERP sign-in OTP mail.
-```
-
-Host permission `https://erp.iitkgp.ac.in/*`:
-```
-The content script runs on the ERP login page (erp.iitkgp.ac.in/SSOAdministration/login.htm) to fill the roll number, password, security answer and OTP, and to press the login buttons.
-```
-
-Host permission `https://gmail.googleapis.com/*`:
-```
-Calls the Gmail API (read-only) to search for the ERP sign-in OTP mail and read the OTP from it. The search is set on the settings page; by default it matches only mail from erpkgp@adm.iitkgp.ac.in with the subject "OTP for Sign In".
-```
-
-**Remote code:** No, I am not using remote code. (All JavaScript is in the
-package. The extension only fetches JSON data from the Gmail API.)
-
-**Data usage — what the extension collects or uses** (tick these):
-
-- Personally identifiable information (roll number, Gmail address)
-- Authentication information (ERP password, security answers, Google access token)
-- Personal communications (reads the ERP OTP mail in Gmail)
-
-Leave the others unticked: health, financial and payment, location, web
-history, user activity, website content.
-
-**Certify all three:**
-
-- I do not sell or transfer user data to third parties, outside of the approved use cases.
-- I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
-- I do not use or transfer user data to determine creditworthiness or for lending purposes.
-
-**Privacy policy URL:** `https://erp.tryclarity.in/privacy`
-
-## Distribution tab
-
-- **Payments:** Free.
-- **Visibility:** Unlisted until the Gmail scope is verified (see above), then Public.
-- **Regions:** All regions (or India only).
-
-## Test instructions tab (for the reviewer)
-
-```
-The extension only works with an IIT Kharagpur ERP account, which reviewers do not have. To see it work without an account:
-1. Click the extension icon. The settings page opens.
-2. Open Advanced, fill any roll number and password, and press Save. They are stored encrypted in chrome.storage.local.
-3. Open https://erp.iitkgp.ac.in/SSOAdministration/login.htm. A status card appears in the bottom-right corner and the roll number field is filled. Because the account does not exist, the login stops with the message "ERP did not return a security question. Check the roll number."
-Gmail access is read-only. It runs a fixed Gmail search that matches only mail from erpkgp@adm.iitkgp.ac.in with the subject "OTP for Sign In", and reads the OTP from the newest match.
-```
-
-## Review risks
-
-- **Name.** "IIT KGP" is the name of a real institution. The description and
-  privacy policy say the tool is unofficial, which the impersonation policy
-  asks for. If a reviewer still objects, rename to something like
-  "ERP Auto Login for IIT Kharagpur students".
-- **Stored credentials.** Version 1.1.0 encrypts the roll number, password,
-  security questions and answers, and Gmail address at rest with AES-GCM, as
-  the User Data Policy FAQ (question 9) requires. Plain-text data from 1.0.0
-  is moved into the encrypted vault on first read.
+Image formats follow the [Chrome Web Store image guide](https://developer.chrome.com/docs/webstore/images). Prepare only the store ZIP, not the development ZIP or the handoff bundle, for the upload field.

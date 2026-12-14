@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Local artwork source for ERP Auto Login</title>
+<style>
+  @font-face { font-family: Inter; src: url(../site/assets/fonts/inter.woff2); font-weight: 100 900; }
+  @font-face { font-family: Newsreader; src: url(../site/assets/fonts/newsreader-italic.woff2); font-weight: 200 800; font-style: italic; }
+  * { box-sizing: border-box; }
+  body, h1, p { margin: 0; }
+  body { font: 26px/1.45 Inter, sans-serif; color: #10203e; }
+  article {
+    width: 1280px; height: 800px; padding: 66px 76px; isolation: isolate; overflow: hidden;
+    position: relative; display: flex; gap: 68px; align-items: center;
+    background: linear-gradient(122deg, #fff 16%, #eaf4ff 62%, #c7e5ff 100%);
+  }
+  .landscape::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background: url(../site/assets/campus.webp) bottom / 100% auto no-repeat;
+    mask-image: linear-gradient(to top, black 0%, black 32%, transparent 65%);
+  }
+  .landscape::after { position: absolute; inset: 0; z-index: -1; content: "";
+    background: radial-gradient(ellipse 29% 35% at 16% 60%, white 38%, #ffffff00 95%);
+  }
+  header { position: absolute; top: 52px; left: 74px; right: 74px; display: flex; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 15px; font-size: 31px; font-weight: 725; letter-spacing: -1.4px; }
+  .brand img { width: 49px; }
+  .demo { margin-left: auto; color: #425779; font-size: 18px; font-weight: 530; }
+  section { width: 554px; }
+  h1 { font-size: 78px; line-height: 1.08; letter-spacing: -.059em; font-weight: 675; }
+  h1 em { font: italic 500 1.1em/.78 Newsreader, serif; color: #2057e1; letter-spacing: -.05em; }
+  p { color: #465b77; text-wrap: balance; margin-top: 30px; letter-spacing: -.55px; max-width: 530px; }
+  .shot { display: block; box-shadow: 0 26px 62px -12px #133c7a32, 0 6px 25px #2446780b, 0 0 0 1px #2264a711;
+    border-radius: 22px; width: 415px; }
+  .return, .setup, .settings { padding-bottom: 139px; }
+  .return .shot { width: 396px; }
+  .setup { padding: 143px 94px 44px; gap: 64px; }
+  .setup .shot { width: 385px; }
+  .setup section { margin-top: -80px; }
+  .setup h1 { font-size: 75px; }
+  .settings { padding: 128px 122px 42px 78px; gap: 75px; justify-content: space-between; }
+  .settings .shot { width: 377px; }
+  .top-shot { display: block; padding-top: 144px; }
+  .top-shot h1 { font-size: 61px; }
+  .top-shot .workspace { position: relative; margin-top: 44px; }
+  .workspace .wide { width: 755px; border-radius: 18px; box-shadow: 0 8px 44px #15386c17; }
+  .workspace .shot { position: absolute; width: 354px; right: 0; top: 0; border-radius: 16px; }
+  .workspace p { position: absolute; right: 0; bottom: 7px; width: 354px; font-size: 22px; }
+  .top-shot h1 em { font-size: 1.11em; }
+  .result .workspace p { bottom: 27px; }
+  .promo { width: 1400px; height: 560px; padding: 65px 100px 150px; }
+  .promo h1 { font-size: 76px; margin-top: 46px; }
+  .promo .brand { font-size: 35px; }
+  .promo .brand img { width: 54px; }
+  .promo.landscape::before { background-size: 100% 100%; mask-image: linear-gradient(to top, black 58%, transparent 100%); }
+  .small { width: 440px; height: 280px; padding: 26px 28px 76px; }
+  .small .brand { font-size: 17px; gap: 8px; letter-spacing: -.6px; }
+  .small .brand img { width: 28px; }
+  .small h1 { font-size: 39px; margin-top: 21px; }
+  .small.landscape::before { mask-image: linear-gradient(to top, black 35%, transparent 68%); }
+  .small.landscape::after { background: radial-gradient(ellipse at 15% 40%, white 4%, transparent 50%); }
+</style>
+</head>
+<body>
+  <article data-file="screenshot-1-return" class="landscape return">
+    <section>
+      <h1>Get back into<br>your ERP <em>faster.</em></h1>
+      <p>Open your saved IIT Kharagpur portal from the Chrome toolbar.</p>
+    </section>
+    <img class="shot" src="../site/assets/screens/saved.png" alt="Saved portal popup">
+  </article>
+  <article data-file="screenshot-2-setup" class="landscape setup">
+    <section>
+      <h1>Sign in on ERP.<br><em>Save your portal.</em></h1>
+      <p>Sign in on ERP as usual. On your dashboard, confirm your portal and choose your preferences.</p>
+    </section>
+    <img class="shot" src="../site/assets/screens/confirm.png" alt="Portal confirmation">
+  </article>
+  <article data-file="screenshot-3-verification" class="top-shot">
+    <h1>Verify directly <em>on ERP.</em></h1>
+    <div class="workspace">
+      <img class="wide" src="../site/assets/screens/verification-page.png" alt="Demo verification page with an empty OTP field">
+      <img class="shot" src="../site/assets/screens/otp.png" alt="Verification required">
+      <p>Go straight to the OTP field. Your inbox stays private.</p>
+    </div>
+  </article>
+  <article data-file="screenshot-4-dashboard" class="top-shot result">
+    <h1>Resume an <em>active session.</em></h1>
+    <div class="workspace">
+      <img class="wide" src="../site/assets/screens/dashboard.png" alt="Demo student dashboard">
+      <img class="shot" src="../site/assets/screens/signed-in.png" alt="Signed-in popup">
+      <p>If your session has expired, ERP asks you to sign in again.</p>
+    </div>
+  </article>
+  <article data-file="screenshot-5-settings" class="settings">
+    <section>
+      <h1>Keep control of<br><em>your settings.</em></h1>
+      <p>Choose how ERP opens, turn off tips or remove your saved portal at any time.</p>
+    </section>
+    <img class="shot" src="../site/assets/screens/settings.png" alt="Settings popup">
+  </article>
+  <article data-file="promo-small-440x280" class="landscape small"></article>
+  <article data-file="promo-marquee-1400x560" class="landscape promo"></article>
+  <template id="logo"><div class="brand"><img src="../site/logo.png" alt="">ERP Auto Login</div></template>
+  <script>
+    for (const art of document.querySelectorAll('article')) {
+      const brand = document.querySelector('#logo').content.cloneNode(true);
+      if (art.hasChildNodes()) {
+        const header = document.createElement('header');
+        header.append(brand);
+        const demo = document.createElement('div');
+        demo.className = 'demo';
+        demo.textContent = 'Local demo · Sample data';
+        header.append(demo);
+        art.prepend(header);
+      } else {
+        const group = document.createElement('div');
+        group.append(brand, document.querySelector('.return h1').cloneNode(true));
+        art.append(group);
+      }
+    }
+  </script>
+</body>
+</html>
