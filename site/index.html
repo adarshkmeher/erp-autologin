@@ -1,17 +1,214 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IIT KGP ERP Auto Login</title>
-<meta name="google-site-verification" content="8hn98rNK_bPdWRDyS0CVl2rYH5wk4CkasMbyl64itdI">
-<link rel="icon" href="/favicon.png">
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#1c2733;background:#fff}h1{font-size:26px;display:flex;align-items:center;gap:12px}h1 img{width:48px;height:48px}h2{font-size:19px;margin-top:28px}code{background:#eef2f6;padding:1px 5px;border-radius:4px}a{color:#2a6496}nav{margin-top:40px;padding-top:12px;border-top:1px solid #dde3ea;font-size:14px}nav a{margin-right:16px}</style>
-</head><body>
-<h1><img src="/logo.png" alt="">IIT KGP ERP Auto Login</h1>
-<p>IIT KGP ERP Auto Login is a Chrome extension that signs you in to the IIT Kharagpur ERP (<code>erp.iitkgp.ac.in</code>). It is an unofficial tool. IIT Kharagpur and the ERP team did not make it.</p>
-<h2>What it does</h2>
-<p>When the ERP login page opens, the extension fills your roll number, waits for the security question, fills your password and the matching answer, and presses <b>Get OTP</b>. It then reads the OTP from the ERP mail in your Gmail and presses <b>Log In</b>.</p>
-<h2>Why it asks for Gmail access</h2>
-<p>The ERP sends a one-time password (OTP) to your email for every sign-in. The extension asks for read-only Gmail access (<code>gmail.readonly</code>) only to find that OTP mail. It searches only for mail from the ERP sender with the subject "OTP for Sign In", reads the OTP from it, and types the OTP into the ERP login form. It does not read, store or send any other mail.</p>
-<h2>Where your data stays</h2>
-<p>Your ERP details and the Gmail access token stay in your own Chrome profile. The extension has no server. Read the <a href="/privacy">privacy policy</a> for details.</p>
-<nav><a href="/">Home</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></nav>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERP Auto Login for IIT Kharagpur | Get back into your ERP faster</title>
+  <meta name="description" content="Get ERP Auto Login for IIT Kharagpur from the Chrome Web Store, or try the v2 developer preview that reads your ERP OTP from the Gmail signed in to your browser.">
+  <meta name="google-site-verification" content="8hn98rNK_bPdWRDyS0CVl2rYH5wk4CkasMbyl64itdI">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.png">
+  <link rel="preload" as="font" href="/assets/fonts/inter.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/assets/fonts/newsreader-italic.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/assets/campus.webp">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="wordmark" href="/" aria-label="ERP Auto Login home"><img src="/logo.png" width="36" height="36" alt="">ERP Auto Login</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#portals">Supported portals</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="button guide" href="#install">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#book"/></svg>Install guide
+      </a>
+      <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="promise">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <div class="tag"><img src="/assets/chrome.svg" width="19" height="19" alt="">Chrome extension · v2 preview</div>
+          <h1 id="promise">Get back into<br>your ERP <em>faster.</em></h1>
+          <p>Sign in to IIT Kharagpur ERP once by hand. Next time, one click fills in your details and the OTP from Gmail.</p>
+          <div class="actions">
+            <a class="button primary store-button" href="https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj" target="_blank" rel="noopener noreferrer" aria-describedby="store-note">
+              Add to Chrome <svg aria-hidden="true"><use href="/assets/icons.svg#up"/></svg>
+            </a>
+            <a class="button secondary" href="#demo" data-demo>
+              <svg aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>View v2 demo
+            </a>
+          </div>
+          <div class="version" id="store-note">Store v1.4.1 uses the Gmail API. <a href="#preview">Try v2 with your signed-in Gmail</a></div>
+        </div>
+        <div class="showcase">
+          <div class="toolbar" aria-hidden="true">
+            <div class="address"><svg><use href="/assets/icons.svg#star"/></svg></div>
+            <span><img src="/logo.png" width="23" height="23" alt=""></span>
+            <svg><use href="/assets/icons.svg#extensions"/></svg>
+            <i></i>
+            <svg><use href="/assets/icons.svg#more"/></svg>
+          </div>
+          <a href="#demo" data-demo class="floating" aria-label="View the saved details demo">
+            <img src="/assets/screens/saved.png" width="360" height="491" alt="ERP Auto Login popup with saved details for IIT Kharagpur and the Open ERP button" fetchpriority="high">
+          </a>
+        </div>
+      </div>
+    </section>
+    <div class="features">
+      <div class="wrap trio">
+        <div>
+          <span class="tile"><svg aria-hidden="true"><use href="/assets/icons.svg#bolt"/></svg></span>
+          <div><h2>One-click sign-in</h2><p>Roll number, password and security answer filled in.</p></div>
+        </div>
+        <div>
+          <span class="tile"><svg aria-hidden="true"><use href="/assets/icons.svg#key"/></svg></span>
+          <div><h2>OTP from Gmail</h2><p>Read from the Gmail already signed in to your browser.</p></div>
+        </div>
+        <div>
+          <span class="tile"><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg></span>
+          <div><h2>Encrypted on your device</h2><p>No Google sign-in prompt, backend or analytics.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="wrap section how" id="how" aria-labelledby="how-title">
+      <span id="demo" aria-hidden="true"></span>
+      <div class="section-intro">
+        <p class="eyebrow">How version 2 works</p>
+        <h2 id="how-title">From first sign‑in to <em>next time.</em></h2>
+      </div>
+      <div class="walkthrough">
+        <ol id="steps">
+          <li>
+            <h3><button aria-pressed="true" data-shot="setup"><span>1</span>Sign in on ERP</button></h3>
+            <p>Choose <b>Open ERP</b>. Enter your roll number, password and security answer, then select <b>Get OTP</b>. Your details are saved, encrypted, when ERP sends the OTP.</p>
+          </li>
+          <li>
+            <h3><button aria-pressed="false" data-shot="otp"><span>2</span>Stay signed in to Gmail</button></h3>
+            <p>Keep the Gmail account that gets ERP mail signed in to your browser. With several accounts, the extension finds the right one.</p>
+          </li>
+          <li>
+            <h3><button aria-pressed="false" data-shot="saved"><span>3</span>Come back in one click</button></h3>
+            <p>Choose <b>Open ERP</b> again. The extension signs in, reads the new OTP from Gmail and submits. An active session goes straight to the dashboard.</p>
+          </li>
+        </ol>
+        <figure class="shot-display">
+          <img id="step-shot" src="/assets/screens/setup.png" alt="First-time setup in the extension" loading="lazy" width="360" height="434">
+          <figcaption>Extension preview · Sample data</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="support" id="portals" aria-labelledby="portal-title">
+      <div class="wrap pair">
+        <div>
+          <p class="eyebrow">Supported portals</p>
+          <h2 id="portal-title">Built for IIT Kharagpur.</h2>
+          <p>This preview supports one portal. The demo uses sample data. Live sign-in still needs testing with a student account.</p>
+          <a class="portal-link" href="https://erp.iitkgp.ac.in/IIT_ERP3/home.htm" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="/assets/icons.svg#campus"/></svg>erp.iitkgp.ac.in
+            <svg aria-hidden="true"><use href="/assets/icons.svg#up"/></svg>
+          </a>
+        </div>
+        <div class="permissions">
+          <h3>What Chrome allows in v2</h3>
+          <p><b>Storage</b> keeps your encrypted details and two switches in this browser profile.</p>
+          <p><b>Site access</b> lets the extension fill in the ERP sign-in page and read the Gmail feed of the accounts signed in to <code>mail.google.com</code>.</p>
+          <a class="text-link" href="/privacy/">Read the privacy policy <svg aria-hidden="true"><use href="/assets/icons.svg#next"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap pair install" id="install" aria-labelledby="install-title">
+      <div>
+        <p class="eyebrow">Install guide</p>
+        <h2 id="install-title">Install from the Chrome Web Store.</h2>
+        <p id="store-description">The published version, 1.4.1, stores login details and uses the Gmail API to retrieve verification codes. Review its <a href="/privacy/#legacy">privacy details</a> before installing.</p>
+        <a class="button primary store-button" href="https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj" target="_blank" rel="noopener noreferrer" aria-describedby="store-description">
+          Add to Chrome <svg aria-hidden="true"><use href="/assets/icons.svg#up"/></svg>
+        </a>
+      </div>
+      <div id="preview">
+      <h3>Try the v2 developer preview</h3>
+      <p>Version 2.0.0 is unpublished. It needs desktop Chrome 130 or later and a Gmail account signed in to the same profile. Use a separate profile if you have an older version.</p>
+      <a class="button secondary" href="/downloads/erp-auto-login-2.0.0-dev.zip" download>
+        <svg aria-hidden="true"><use href="/assets/icons.svg#download"/></svg>Download ZIP
+      </a>
+      <ol class="install-steps">
+        <li><div><h3>Unzip the download</h3><p>Keep the extracted folder in a permanent location.</p></div></li>
+        <li><div><h3>Open Chrome Extensions</h3><p>Paste this address in Chrome and turn on <b>Developer mode</b>.</p>
+          <button type="button" id="copy" aria-label="Copy Chrome Extensions address"><code>chrome://extensions</code><svg aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg></button>
+          <span id="copied" role="status"></span>
+        </div></li>
+        <li><div><h3>Choose Load unpacked</h3><p>Select the folder containing <code>manifest.json</code>. Pin ERP Auto Login from the Extensions menu.</p></div></li>
+      </ol>
+      </div>
+    </section>
+
+    <section class="section wrap pair faq" id="faq" aria-labelledby="faq-title">
+      <div><p class="eyebrow">FAQ</p><h2 id="faq-title">Common questions</h2></div>
+      <div>
+        <details>
+          <summary>Which version is in the Chrome Web Store?</summary>
+          <p>The store lists version 1.4.1, which reads the OTP through the Gmail API. The screenshots and demo here show version 2, an <a href="#preview">unpublished preview</a> that reads it from the Gmail signed in to your browser.</p>
+        </details>
+        <details>
+          <summary>Will v2 sign in for me?</summary>
+          <p>Yes, after you sign in once by hand. It fills in your roll number, password and security answer, reads the OTP from Gmail and submits. Automatic OTP requests are at least 2 minutes apart.</p>
+        </details>
+        <details>
+          <summary>Does it read my email?</summary>
+          <p>It reads the Gmail feed of your signed-in accounts: sender, subject and a short preview of recent unread mail. It uses only ERP’s OTP mail and stores or sends nothing else. No Google API or sign-in prompt is involved.</p>
+        </details>
+        <details>
+          <summary>How do I remove my saved details?</summary>
+          <p>Open the gear in the popup and choose <b>Remove saved details</b> to keep your switches or <b>Reset everything</b> to clear both. Sign out separately on ERP.</p>
+        </details>
+        <details>
+          <summary>What if I used the older extension?</summary>
+          <p>A same-ID update keeps your encrypted details and drops the Gmail API settings. Remove any unused older copy, and revoke the old Gmail API access in your <a href="https://myaccount.google.com/connections" rel="noreferrer">Google Account</a>.</p>
+        </details>
+        <details>
+          <summary>Why does the extension say unsupported?</summary>
+          <p>Only the IIT Kharagpur ERP is supported. Use <b>Open ERP</b> for the correct page. After installing or updating, reload any open ERP tabs and check site access in Chrome.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div><a class="wordmark" href="/"><img src="/logo.png" width="28" height="28" alt="">ERP Auto Login</a>
+        <p>An independent extension. Unaffiliated with IIT Kharagpur.</p></div>
+      <nav aria-label="Footer"><a href="#install">Install guide</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+    </div>
+  </footer>
+
+  <dialog id="tour" aria-labelledby="demo-title">
+    <div class="demo-top">
+      <div class="eyebrow">Product demo · Sample data</div>
+      <button aria-label="Close demo" id="close"><svg aria-hidden="true"><use href="/assets/icons.svg#close"/></svg></button>
+    </div>
+    <div class="demo-visual"><img id="demo-shot" alt=""></div>
+    <div aria-live="polite" class="demo-copy">
+      <h2 id="demo-title"></h2>
+      <p id="demo-detail"></p>
+    </div>
+    <div class="demo-actions">
+      <span id="number"></span>
+      <button id="previous" class="button secondary">Back</button>
+      <button id="next" class="button primary">Next</button>
+    </div>
+  </dialog>
+</body>
+</html>

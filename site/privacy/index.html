@@ -1,41 +1,59 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy policy: IIT KGP ERP Auto Login</title>
-<link rel="icon" href="/favicon.png">
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#1c2733;background:#fff}h1{font-size:26px;display:flex;align-items:center;gap:12px}h1 img{width:48px;height:48px}h2{font-size:19px;margin-top:28px}code{background:#eef2f6;padding:1px 5px;border-radius:4px}a{color:#2a6496}nav{margin-top:40px;padding-top:12px;border-top:1px solid #dde3ea;font-size:14px}nav a{margin-right:16px}</style>
-</head><body>
-<h1>Privacy policy: IIT KGP ERP Auto Login</h1>
-<p>Last updated: 14 November 2026</p>
-<p>IIT KGP ERP Auto Login ("the extension") is an unofficial Chrome extension. IIT Kharagpur and the ERP team did not make it.</p>
-<h2>Google user data the extension accesses</h2>
-<p>With your permission, the extension uses the Gmail API with the read-only scope <code>https://www.googleapis.com/auth/gmail.readonly</code>. It uses this access only to:</p>
-<ul>
-<li>search your mailbox for the ERP sign-in OTP mail (by default, mail from <code>erpkgp@adm.iitkgp.ac.in</code> with the subject "OTP for Sign In");</li>
-<li>read the matching mail to take the one-time password (OTP) from it;</li>
-<li>show the sender, subject and OTP of the latest match on the settings page when you press "Find latest OTP mail".</li>
-</ul>
-<p>The extension reads mail in your browser only. It does not store mail content. It keeps only the IDs of matching mails for the duration of one login attempt, so that it can tell a new OTP mail from an old one.</p>
-<h2>How the extension uses and shares Google user data</h2>
-<ul>
-<li>The OTP is typed into the ERP login form at <code>https://erp.iitkgp.ac.in/</code>. That is the only place any data from Gmail goes.</li>
-<li>The extension does not send Google user data to the developer or to any other person or server. It has no server, no analytics and no tracking.</li>
-<li>The extension does not sell Google user data, use it for advertising, or use it to train AI or machine learning models.</li>
-<li>No person reads your mail.</li>
-</ul>
-<p>IIT KGP ERP Auto Login's use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
-<h2>Other data the extension stores</h2>
-<ul>
-<li>Your ERP roll number, ERP password, security questions and answers, Gmail address and settings. They are stored in your Chrome profile on your computer. The roll number, password, security questions and answers, and Gmail address are encrypted with AES-GCM (256-bit) before they are stored. The encryption key is kept in the extension's own storage and cannot be exported. This data is not synced. The ERP details go only to the ERP login form, and the Gmail address goes only to Google, to choose the account at Google sign-in.</li>
-<li>The Gmail access token, stored with <code>chrome.storage.session</code>. Chrome deletes it when the browser closes. The token expires after about one hour.</li>
-<li>The time of the last automatic login attempt, used to limit attempts to one every 2 minutes.</li>
-</ul>
-<h2>Your control</h2>
-<ul>
-<li>Remove the extension in <code>chrome://extensions</code> to delete all data it stored.</li>
-<li>Revoke the extension's Gmail access at any time at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a>.</li>
-<li>Turn off automatic login with the checkbox on the settings page.</li>
-</ul>
-<h2>Changes</h2>
-<p>If this policy changes, the new version will be posted on this page with a new date.</p>
-<nav><a href="/">Home</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></nav>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | ERP Auto Login</title>
+  <meta name="description" content="See what ERP Auto Login v2 saves on your device, how it reads the ERP OTP from your signed-in Gmail and how to remove your details.">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap nav">
+      <a href="/" class="wordmark"><img src="/logo.png" width="36" height="36" alt="">ERP Auto Login</a>
+      <a class="button guide" href="/#install">Install guide</a>
+    </div>
+  </header>
+  <main class="policy">
+    <p class="eyebrow">ERP Auto Login</p>
+    <h1>Privacy policy</h1>
+    <p class="date">Updated 14 December 2026</p>
+    <p>This policy describes the version 2 preview and this website first. The <a href="#legacy">Chrome Web Store release, version 1.4.1</a>, reads Gmail through Google’s API instead. Check your version at <code>chrome://extensions</code>.</p>
+
+    <h2>What version 2 saves in your browser</h2>
+    <p>The extension saves your details after you sign in to ERP once by hand and ERP sends you an OTP. It saves your ERP roll number, password, security questions and answers, and the address of the Gmail account that receives ERP’s OTP mail.</p>
+    <p>These details are stored in an AES-GCM encrypted vault in the extension’s local storage. The key is created by the browser, kept in the extension’s own database and cannot be exported. Only the extension’s background worker can open the vault. ERP pages never see your stored details, only the values the extension types into the ERP form.</p>
+    <p>The extension also saves two switches, <b>Sign in automatically</b> and <b>Open in a new tab</b>, and the time of the last automatic OTP request. Nothing is synced, and no visit history or page URL is stored. All of it remains until you remove it, reset the extension or uninstall it.</p>
+
+    <h2>How version 2 signs you in</h2>
+    <p>On the HTTPS sign-in page at <code>erp.iitkgp.ac.in</code>, the extension fills in your roll number and password, answers the security question ERP shows and selects <b>Get OTP</b>. ERP then emails an OTP. The extension enters that OTP and submits the form. It waits at least 2 minutes between automatic OTP requests.</p>
+    <p>To read the OTP, the extension uses the Gmail session already open in your browser. It requests the Gmail feed of each account signed in to <code>mail.google.com</code>, up to six accounts. Each feed shows the account address and the sender, subject, time and a short preview of up to 20 recent unread messages. The extension uses only messages from <code>erpkgp@adm.iitkgp.ac.in</code> and takes the OTP from their subject or preview. It never opens full messages, marks mail as read, sends mail or changes your mailbox.</p>
+    <p>The other entries in a feed are read in memory and discarded. They are never stored or sent anywhere. No Google sign-in prompt, Google API or access token is used. The browser’s own Gmail cookies authenticate each request, and the extension cannot read those cookies.</p>
+    <p>If ERP refuses a saved detail, the extension stops and asks you to sign in by hand once. The corrected value is saved when ERP accepts it. A new security question is saved the same way.</p>
+
+    <h2>Network and sharing</h2>
+    <p>The extension sends no data to its developer or third parties. It has no analytics, advertising, remote code or backend. It contacts only ERP and Gmail, through your own browser sessions. Both services have their own policies.</p>
+    <p>This website serves local images, fonts, code and a development ZIP. It sets no tracking cookies and uses no analytics. Its hosting provider may process standard requests, including your IP address and requested file, to serve the site. The demo uses screenshots with sample data and does not connect to ERP.</p>
+
+    <h2>Removing data and upgrading</h2>
+    <ul>
+      <li><b>Turn off Sign in automatically</b> in Settings to stop filling in ERP and reading Gmail. Your details stay saved.</li>
+      <li><b>Remove saved details</b> deletes the encrypted vault and keeps your switches.</li>
+      <li><b>Reset everything</b> deletes the vault and restores the default switches. Neither action signs you out of ERP or Gmail.</li>
+      <li>On an update of the same installation, version 2 keeps the encrypted vault and the on/off switch. It removes the old Google client and email search settings and any temporary Google access token.</li>
+      <li>If loading settings fails, close older extension pages, reopen the popup and select <b>Retry</b>. Reload open ERP tabs after an update.</li>
+    </ul>
+    <p>Version 2 no longer uses an earlier Gmail API authorization. To withdraw it, review your <a href="https://myaccount.google.com/connections" rel="noreferrer">Google Account connections</a>. Local cleanup cannot revoke that grant.</p>
+    <h2 id="legacy">Chrome Web Store version 1.4.1</h2>
+    <p>The published extension can fill and submit the ERP login form. With your permission, it uses read-only Gmail access to search for ERP verification mail, read the matching message and enter the OTP on ERP. The permission grants access to read your mailbox. The extension limits its searches to verification messages.</p>
+    <p>During a login attempt it tracks matching message IDs to find a new code. A manual mail check can display the sender, subject and OTP. It does not retain the messages. The code goes to ERP, and the account address is used with Google to select your account.</p>
+    <p>Your ERP user ID, password, security questions and answers, and Gmail address are stored locally in an AES-GCM encrypted vault. A non-exportable key is kept in the extension’s local database. Settings and the last attempt time are kept locally. A temporary Google access token is stored in Chrome’s session storage.</p>
+    <p>Version 1.4.1 does not transfer user data to the developer, sell it, use it for advertising or train models with it. Its use of Google data follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noreferrer">Google API Services User Data Policy</a>, including Limited Use requirements.</p>
+    <p>Turn off automatic login in the old extension’s settings. To delete the old local data, remove that copy at <code>chrome://extensions</code>. To revoke its email access, remove the connection in your <a href="https://myaccount.google.com/connections" rel="noreferrer">Google Account</a>. An update to version 2 keeps the encrypted details and removes the Google API settings, as described above.</p>
+    <p>For support, use the developer contact listed on the <a href="https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj" rel="noreferrer">Chrome Web Store page</a>.</p>
+    <a class="text-link" href="/">Back to ERP Auto Login <svg aria-hidden="true"><use href="/assets/icons.svg#next"/></svg></a>
+  </main>
+  <footer class="site-footer"><div class="wrap"><p>Independent of IIT Kharagpur.</p><nav aria-label="Footer"><a href="/">Home</a><a href="/terms/">Terms</a></nav></div></footer>
+</body>
+</html>
