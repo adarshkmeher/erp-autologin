@@ -1,28 +1,48 @@
 {
   "manifest_version": 3,
-  "name": "IIT KGP ERP Auto Login",
-  "version": "1.4.0",
-  "description": "Fills the IIT Kharagpur ERP login form, reads the OTP from Gmail and signs in.",
+  "name": "ERP Auto Login",
+  "version": "2.0.0",
+  "minimum_chrome_version": "130",
+  "description": "Signs you in to IIT Kharagpur ERP: fills in your saved details and reads the OTP from the Gmail signed in to your browser.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1QCxqakAd+X3pfIAoZD25SY7OE8OqJ0Y8ns3zQxXox9W7FRq9YXO9E55aR1PpZT4fLQJCi2tLbV8TqM/KJLao36VywuBng8W+jh1qxQTWdxWYzh6LSaGvPuQQbuw53EqszYYU7+8JsQRb5pkOHyLJG3l7fDX77oQtBbCJ2agtvAjci7MODpmq9DbgCYxTV7pW5vyWdWYHYcYLRVOsuWt3HYfhlu/S/C2H7qXTdDGwXqelsvI57NnD5woHu52ZBtgQQBEvFKGQXSVkQ2mg7fkD/NJv6FnhRKWnboII7vPMzn1I44PKHctRVDyI8YuO5fhNg4l5S6MJn1owqySxFe4DwIDAQAB",
-  "permissions": ["storage", "unlimitedStorage", "identity"],
-  "host_permissions": [
-    "https://erp.iitkgp.ac.in/*",
-    "https://gmail.googleapis.com/*"
+  "permissions": [
+    "storage"
   ],
+  "host_permissions": [
+    "https://mail.google.com/*"
+  ],
+  "incognito": "not_allowed",
   "background": {
-    "service_worker": "background.js",
+    "service_worker": "service-worker.js",
     "type": "module"
   },
   "content_scripts": [
     {
-      "matches": ["https://erp.iitkgp.ac.in/SSOAdministration/login.htm*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://erp.iitkgp.ac.in/SSOAdministration/login.htm",
+        "https://erp.iitkgp.ac.in/SSOAdministration/login.htm?*",
+        "https://erp.iitkgp.ac.in/SSOAdministration/logoutmsg.htm",
+        "https://erp.iitkgp.ac.in/SSOAdministration/logoutmsg.htm?*",
+        "https://erp.iitkgp.ac.in/IIT_ERP3/home.htm",
+        "https://erp.iitkgp.ac.in/IIT_ERP3/home.htm?*",
+        "https://erp.iitkgp.ac.in/IIT_ERP3/",
+        "https://erp.iitkgp.ac.in/IIT_ERP3/?*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
+  "action": {
+    "default_title": "ERP Auto Login",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "icons": {
     "16": "icons/icon16.png",
@@ -30,11 +50,7 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "action": {
-    "default_title": "ERP Auto Login settings",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "32": "icons/icon32.png"
-    }
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; object-src 'none'; connect-src https://mail.google.com/mail/; base-uri 'none'; form-action 'none'"
   }
 }

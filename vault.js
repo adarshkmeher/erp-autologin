@@ -59,7 +59,7 @@ export function createVault({ storage, getKey, withLock }) {
         secrets = normalizeSecrets(await unseal(await getKey(), saved[VAULT_KEY]));
       } catch (err) {
         throw new VaultError(
-          'The saved ERP details could not be decrypted. Enter them again in settings and press Save.',
+          'The saved ERP details could not be decrypted. Sign in to ERP by hand once to save them again.',
           { cause: err },
         );
       }

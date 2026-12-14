@@ -1,40 +1,43 @@
-// Pure helpers for pulling the OTP out of a Gmail API message. No chrome.* here
-// so they can be run under node for tests.
+// Reads ERP OTP mails from the Gmail accounts signed in to this browser, via
+// Gmail's Atom feed at mail.google.com. The browser's own Gmail session
+// authorizes the request: no Google API, no consent screen, no token.
+// The feed lists the newest 20 unread mails of a label. "^all" is All Mail, so
+// filters that skip the inbox do not hide the OTP.
+// Only `fetch` is injected, so the logic runs under node for tests.
 
-export const DEFAULT_QUERY = 'from:erpkgp@adm.iitkgp.ac.in subject:"OTP for Sign In"';
-// The extension's own OAuth client. Not a secret: the implicit OAuth flow uses
-// the client ID only. Users never see or change it.
-export const DEFAULT_CLIENT_ID = '991394530096-hg1jkjaofr360c4h78ra0r0p0as2sn3d.apps.googleusercontent.com';
+export const ERP_SENDER = 'erpkgp@adm.iitkgp.ac.in';
+export const MAX_ACCOUNTS = 6;
+export const feedUrl = (index) => `https://mail.google.com/mail/u/${index}/feed/atom/%5Eall`;
 
-function decodeBase64Url(data) {
-  const b64 = data.replace(/-/g, '+').replace(/_/g, '/');
-  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+export function decodeEntities(text) {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+    if (name[0] !== '#') return ENTITIES[name.toLowerCase()] ?? match;
+    const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
 }
 
-function collectBodies(part, out) {
-  if (!part) return;
-  if (part.body?.data && /^text\/(plain|html)/.test(part.mimeType || '')) {
-    let text = decodeBase64Url(part.body.data);
-    if (part.mimeType.startsWith('text/html')) {
-      text = text.replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ');
-    }
-    out.push(text);
-  }
-  (part.parts || []).forEach((p) => collectBodies(p, out));
-}
+const tag = (xml, name) => {
+  const match = xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`));
+  return match ? decodeEntities(match[1].replace(/^<!\[CDATA\[([\s\S]*)\]\]>$/, '$1')).trim() : '';
+};
 
-export function messageText(message) {
-  const headers = message.payload?.headers || [];
-  const subject = headers.find((h) => h.name.toLowerCase() === 'subject')?.value || '';
-  const bodies = [];
-  collectBodies(message.payload, bodies);
-  return [subject, message.snippet || '', ...bodies].join('\n');
-}
-
-export function messageHeader(message, name) {
-  const headers = message.payload?.headers || [];
-  return headers.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value || '';
+// Service workers have no DOMParser. The feed is small and flat, so a few
+// regular expressions read it. Returns null when the text is not a Gmail feed.
+export function parseFeed(xml) {
+  if (typeof xml !== 'string' || !/<feed[\s>]/.test(xml)) return null;
+  const head = xml.split('<entry')[0];
+  const address = (tag(head, 'title').match(/[^\s<>()"']+@[^\s<>()"']+/) || [''])[0].toLowerCase();
+  const entries = [...xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/g)].map(([, body]) => ({
+    id: tag(body, 'id'),
+    title: tag(body, 'title'),
+    summary: tag(body, 'summary'),
+    issued: Date.parse(tag(body, 'issued')) || 0,
+    from: tag(body.match(/<author>([\s\S]*?)<\/author>/)?.[1] || '', 'email').toLowerCase(),
+  }));
+  return { address, entries };
 }
 
 // Prefer a number that follows the word "OTP"; fall back to a lone 6-digit number.
@@ -43,4 +46,56 @@ export function extractOtp(text) {
   if (afterWord) return afterWord[1];
   const sixDigits = text.match(/(?<!\d)(\d{6})(?!\d)/);
   return sixDigits ? sixDigits[1] : null;
+}
+
+export function erpOtp(entry) {
+  if (entry.from !== ERP_SENDER || !/\bOTP\b/i.test(entry.title)) return null;
+  return extractOtp(`${entry.title}\n${entry.summary}`);
+}
+
+// The account slots u/0, u/1, ... that hold a signed-in Gmail account. Gmail
+// redirects a slot past the last account to u/0, and a signed-out browser to
+// the sign-in page; either ends the scan. `preferred` (an address) is listed
+// first, so the account that received the last OTP is read first.
+export async function readAccounts(fetch, preferred = '') {
+  const accounts = [];
+  for (let index = 0; index < MAX_ACCOUNTS; index++) {
+    let response;
+    try {
+      response = await fetch(feedUrl(index), { credentials: 'include', cache: 'no-store' });
+    } catch {
+      break;
+    }
+    const slot = Number(new URL(response.url || feedUrl(index)).pathname.match(/^\/mail\/u\/(\d+)\//)?.[1]);
+    if (!response.ok || slot !== index) break;
+    const feed = parseFeed(await response.text());
+    if (!feed?.address) break;
+    if (accounts.some((account) => account.address === feed.address)) break;
+    accounts.push({ index, ...feed });
+  }
+  const wanted = preferred.toLowerCase();
+  return accounts.sort((a, b) => (b.address === wanted) - (a.address === wanted));
+}
+
+// "address id" for every ERP OTP mail now listed, across all accounts.
+export const otpKeys = (accounts) => accounts.flatMap((account) =>
+  account.entries.filter(erpOtp).map((entry) => `${account.address} ${entry.id}`));
+
+// This computer's clock and Gmail's can disagree, so the time cut is loose and
+// the list of already-known mails does the exact work.
+export const CLOCK_SLACK_MS = 5 * 60 * 1000;
+
+// The newest ERP OTP mail that is not in `known` and arrived around or after
+// `since` (ms), with the account it arrived in.
+export function newestOtp(accounts, since, known) {
+  const cutoff = since - CLOCK_SLACK_MS;
+  let best = null;
+  for (const account of accounts) {
+    for (const entry of account.entries) {
+      const otp = erpOtp(entry);
+      if (!otp || entry.issued < cutoff || known.includes(`${account.address} ${entry.id}`)) continue;
+      if (!best || entry.issued > best.issued) best = { otp, issued: entry.issued, address: account.address };
+    }
+  }
+  return best;
 }

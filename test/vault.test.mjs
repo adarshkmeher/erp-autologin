@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVault, seal, unseal, VAULT_KEY, VaultError } from './vault.js';
+import { createVault, seal, unseal, VAULT_KEY, VaultError } from '../vault.js';
 
 const newKey = () => crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyQaEdits, mergeLearned } from './learn.js';
+import { mergeLearned } from '../learn.js';
 
 const empty = { userId: '', password: '', qa: [], gmailUser: '' };
 const seen = { userId: '21EE10001', password: 'pw', question: 'Your first school?', answer: 'DPS' };
@@ -45,24 +45,4 @@ test('incomplete capture changes nothing', () => {
   for (const field of ['userId', 'password', 'question', 'answer']) {
     assert.equal(mergeLearned(empty, { ...seen, [field]: '' }), null, field);
   }
-});
-
-test('editing one answer keeps a question learned after the form loaded', () => {
-  const shown = [{ q: 'School?', a: 'DPS' }];
-  const current = [...shown, { q: 'Pet?', a: 'Tom' }];
-  const edited = [{ q: 'School?', a: 'KV' }];
-  assert.deepEqual(applyQaEdits(current, shown, edited), [{ q: 'Pet?', a: 'Tom' }, { q: 'School?', a: 'KV' }]);
-});
-
-test('a question removed in the form is removed, others stay', () => {
-  const shown = [{ q: 'School?', a: 'DPS' }, { q: 'City?', a: 'Puri' }];
-  const current = [...shown, { q: 'Pet?', a: 'Tom' }];
-  const edited = [{ q: 'City?', a: 'Puri' }];
-  assert.deepEqual(applyQaEdits(current, shown, edited), [{ q: 'City?', a: 'Puri' }, { q: 'Pet?', a: 'Tom' }]);
-});
-
-test('a question added in the form is added', () => {
-  const shown = [];
-  const edited = [{ q: 'Pet?', a: 'Tom' }];
-  assert.deepEqual(applyQaEdits([], shown, edited), edited);
 });

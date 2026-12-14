@@ -23,24 +23,3 @@ export function mergeLearned(secrets, seen) {
   qa.push({ q: question, a: answer });
   return { ...secrets, userId, password, qa };
 }
-
-// Applies the user's edits in the settings form to the questions saved now.
-// shown: the list the form loaded. edited: the list in the form at Save.
-// current: the saved list at Save, which may hold questions learned on the
-// login page since the form loaded. Only questions the user removed or changed
-// are touched, so those learned ones survive.
-export function applyQaEdits(current, shown, edited) {
-  const key = (item) => normalizeQuestion(item.q);
-  const editedByKey = new Map(edited.map((item) => [key(item), item]));
-  const shownByKey = new Map(shown.map((item) => [key(item), item]));
-  const removed = new Set(shown.map(key).filter((k) => !editedByKey.has(k)));
-  const changed = edited.filter((item) => {
-    const before = shownByKey.get(key(item));
-    return !before || before.q !== item.q || before.a !== item.a;
-  });
-  const changedKeys = new Set(changed.map(key));
-  return [
-    ...current.filter((item) => !removed.has(key(item)) && !changedKeys.has(key(item))),
-    ...changed,
-  ];
-}
