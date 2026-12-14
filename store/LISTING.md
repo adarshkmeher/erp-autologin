@@ -22,7 +22,7 @@ Getting started
 
 1. Sign in to Gmail in this browser with the account that receives ERP mail. Several signed-in accounts are fine: the extension finds the one that gets the OTP.
 2. Pin ERP Auto Login and select Open ERP.
-3. Sign in on ERP once by hand: roll number, password, security answer, then Get OTP. When ERP sends the OTP, your details are saved.
+3. Sign in on ERP once by hand: roll number, password, security answer, then Get OTP. When ERP sends the OTP, your details are saved and the OTP is read from Gmail.
 4. ERP asks one of three security questions. Each answer is saved the first time you type it.
 
 Next time, open ERP and the extension signs you in. Turn automatic sign-in off at any time in Settings.
@@ -39,8 +39,8 @@ Supports only the IIT Kharagpur ERP at erp.iitkgp.ac.in. This is an independent 
 
 - **Language** English. **Category** Productivity, Tools.
 - **Single purpose** Sign IIT Kharagpur students in to ERP with their saved details and the OTP that ERP mails them.
-- **Storage** The extension saves the roll number, password, security answers and the Gmail address that received the last OTP, encrypted with AES-GCM under a non-extractable key in IndexedDB, plus two boolean preferences and the time of the last OTP request.
-- **Site access** The top-level page script runs on four paths at https://erp.iitkgp.ac.in, including their query variants. On the sign-in page it fills in the form, requests the OTP and submits it. When the user selects Get OTP by hand and ERP sends an OTP, it saves the details on the form. Host access to https://mail.google.com lets the service worker read the Atom feed of the Gmail accounts signed in to the browser, to find ERP’s OTP mail.
+- **Storage** The extension saves the roll number, password, security answers and the Gmail address that received the last OTP, encrypted with AES-GCM under a non-extractable key in IndexedDB, plus two boolean preferences. Session storage, cleared when the browser closes, keeps the account and message ID of the last 20 OTP mails entered and which tabs have an unfinished sign-in.
+- **Site access** The top-level page script runs on four paths at https://erp.iitkgp.ac.in, including their query variants. On the sign-in page it fills in the form, requests the OTP and submits it. When the user selects Get OTP by hand and ERP sends an OTP, it saves the details on the form and enters that OTP. Host access to https://mail.google.com lets the service worker read the Atom feed of the Gmail accounts signed in to the browser, to find ERP’s OTP mail.
 - **Remote code** None. All runtime code, the font and visual assets are local. No analytics, developer backend, Google API or external login service is used by the extension.
 - **Data practices** Review the current form against [the implemented policy](../site/privacy/index.html). The extension stores authentication information (roll number, password, security answers) locally, encrypted, and reads the subject of ERP’s OTP mail. Nothing leaves the device except requests to ERP and to Gmail’s own feed, sent by the browser with its own session. Avoid copying disclosures for version 1.4.
 - **URLs to verify before submission** The repository previously used `https://erp.tryclarity.in/`, `/privacy` and `/terms`. Confirm control and serve the correct policies before entering public URLs. Verify a working support channel with the publisher. Never submit localhost addresses.
@@ -49,7 +49,7 @@ Supports only the IIT Kharagpur ERP at erp.iitkgp.ac.in. This is an independent 
 
 Open the toolbar popup and check the IIT Kharagpur destination. Select Open ERP. The portal shows its own sign-in form if you have no session. You can also choose Check current tab on an unrelated page, inspect the privacy explanation, or reset everything without signing in.
 
-Use an institution-approved test account for authenticated review, with its mailbox signed in to Gmail in the same browser. Sign in by hand once and select Get OTP. After ERP sends the OTP, the page shows Details saved. Sign out, open ERP again and watch the extension sign in. Check Settings to remove the saved details. Never include credentials or codes in review notes or recordings. The fixture and demo are separate from the uploaded ZIP.
+Use an institution-approved test account for authenticated review, with its mailbox signed in to Gmail in the same browser. Sign in by hand once and select Get OTP. After ERP sends the OTP, the extension saves the details, reads the OTP and signs in. Sign out, open ERP again and watch the extension sign in. Check Settings to remove the saved details. Never include credentials or codes in review notes or recordings. The fixture and demo are separate from the uploaded ZIP.
 
 ## Assets
 

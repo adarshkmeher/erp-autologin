@@ -7,7 +7,7 @@ An independent Manifest V3 extension for IIT Kharagpur students. **Version 2.0.0
 1. Use desktop Chrome 130 or later. For testing, use a fresh profile without an older copy of the extension.
 2. Download the [development ZIP](site/downloads/erp-auto-login-2.0.0-dev.zip) and unzip it. In `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Pick the extracted folder containing `manifest.json`. Keep the folder in place. See [Chrome’s guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world).
 3. Sign in to Gmail at `mail.google.com` in the same browser profile, with the account that receives ERP’s OTP mail. Other signed-in accounts can stay.
-4. Pin the extension. Select **Open ERP**. Sign in once by hand: roll number, password and security answer, then **Get OTP**. When ERP sends the OTP, the extension saves these details in an encrypted vault. Enter the OTP yourself this time.
+4. Pin the extension. Select **Open ERP**. Sign in once by hand: roll number, password and security answer, then **Get OTP**. When ERP sends the OTP, the extension saves these details in an encrypted vault, reads the OTP from Gmail and submits.
 5. On a future visit select **Open ERP**. The extension fills in your details, answers the security question, selects **Get OTP**, reads the new OTP from Gmail and submits. A card on the page shows each step.
 6. If ERP asks a security question it hasn’t seen or refuses your password, answer or correct it by hand once. The extension saves the new value when ERP accepts it.
 
@@ -19,7 +19,7 @@ The service worker requests `https://mail.google.com/mail/u/N/feed/atom/%5Eall` 
 
 Only entries from `erpkgp@adm.iitkgp.ac.in` with “OTP” in the subject count. The code must be newer than the OTP request, less 5 minutes for clock skew, and not one already used. When several accounts are signed in, every account is scanned. The account that received the OTP is saved and read first next time. [otp.js](otp.js) holds the parser. The content script polls every 3 seconds for up to 90 seconds.
 
-Automatic OTP requests are at least 2 minutes apart. A manual **Try again** waits 1 minute. If no Gmail account is signed in, the extension doesn’t request an OTP and offers **Sign in to Gmail** instead.
+Every **Get OTP** is read, whether the extension or you select it. When you select it by hand, the OTP mails already in Gmail at that moment are set aside. A mail that arrives in the same second still counts as new. The extension remembers the OTP mails it has entered until the browser closes, and never enters one twice. There is no wait between OTP requests. If ERP refuses an OTP the extension requested or entered, the extension doesn’t start another automatic sign-in in that tab until you select **Try again** or reach the dashboard. If no Gmail account is signed in, the extension doesn’t request an OTP and offers **Sign in to Gmail** instead.
 
 ## Scope and evidence
 
@@ -37,9 +37,9 @@ Sign-in requires a supported dashboard path, visible **Logout** and a second vis
 ## Data and permissions
 
 - **Permissions** are `storage` and the host `https://mail.google.com/*`, for the Gmail feed. No identity, OAuth client, cookies, tabs, scripting or unlimited storage. The page CSP allows `connect-src https://mail.google.com/mail/` only. The static [content script](content.js) runs on four ERP paths. See [Chrome’s host permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions#host-permissions).
-- **Saved details** are the roll number, password, security questions and answers, and the Gmail address that receives ERP mail. [vault.js](vault.js) seals them with AES-GCM under a non-extractable key in IndexedDB ([keystore.js](keystore.js)). Local storage also holds the two switches and the last OTP request time. Storage access is limited to trusted extension contexts. The content script talks only to the service worker. No analytics, sync or developer backend.
-- **Learning** happens when you select **Get OTP** by hand and ERP confirms the OTP was sent. [learn.js](learn.js) merges the values typed on the page into the vault. A vault the browser can no longer decrypt is replaced on the next manual sign-in.
-- **Upgrade** runs on worker startup, installation, update and first use. [Migration code](preferences.js) keeps the vault, the on/off switch and the last attempt time. It removes the old Gmail API settings (`clientId`, `gmailQuery`, `portal`) and the session access token. If loading fails, close older extension pages and click **Retry**.
+- **Saved details** are the roll number, password, security questions and answers, and the Gmail address that receives ERP mail. [vault.js](vault.js) seals them with AES-GCM under a non-extractable key in IndexedDB ([keystore.js](keystore.js)). Local storage also holds the two switches. Session storage, cleared when the browser closes, holds the keys (account and message ID) of the last 20 OTP mails entered and the tabs where a sign-in hasn’t finished. Storage access is limited to trusted extension contexts. The content script talks only to the service worker. No analytics, sync or developer backend.
+- **Learning** happens when you select **Get OTP** by hand and ERP confirms the OTP was sent. [learn.js](learn.js) merges the values typed on the page into the vault, and the extension then reads that OTP from Gmail. A vault the browser can no longer decrypt is replaced on the next manual sign-in.
+- **Upgrade** runs on worker startup, installation, update and first use. [Migration code](preferences.js) keeps the vault and the on/off switch. It removes the old Gmail API settings (`clientId`, `gmailQuery`, `portal`), the last OTP request time and the session access token. If loading fails, close older extension pages and click **Retry**.
 - The development ZIP preserves the repository’s original [public development key](https://developer.chrome.com/docs/extensions/reference/manifest/key) and ID `imalkfgeaongekaakhljhfnmgpkikaab`. The store ZIP omits the key. Only an update under the **same extension ID** can clean the old installation. Remove any unused separate copy. Version 2 no longer uses the old Gmail API authorization. Revoke it in [Google Account connections](https://myaccount.google.com/connections).
 
 ## Build and verify
@@ -56,7 +56,7 @@ npm run check
 | --- | --- |
 | `npm test` | Manifest, data handling, preference migration, cleanup failures, artwork, listing and timed captions |
 | `npm run package` or `tool/package.sh` | Syntax and unit checks, deterministic allowlisted store and development ZIPs, manifest and asset validation, updated site download |
-| `npm run test:browser` | Packaged action popup and page flows in Chrome for Testing with fresh profiles: manual sign-in that saves details, automatic sign-in with two fixture Gmail accounts, cooldown, Gmail signed out, new question, changed password, restart and same-ID upgrade |
+| `npm run test:browser` | Packaged action popup and page flows in Chrome for Testing with fresh profiles: manual sign-in that saves details, automatic sign-in with two fixture Gmail accounts, Get OTP selected again, a refused OTP, Gmail signed out, new question, changed password, restart and same-ID upgrade |
 | `npm run test:site` | Loopback preview, responsive screenshots in `dist/preview/`, demo, download, links, keyboard interaction and axe scans |
 | `npm run test:public` | Optional online signed-out smoke check. Uses public ERP GET requests only. No password or verification submission. |
 | `npm run demo` | Windowed Chrome for Testing with the development ZIP and a labeled offline fixture. Pin the extension and choose Open ERP. Close the window to discard the profile. |

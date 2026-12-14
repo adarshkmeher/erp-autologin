@@ -48,7 +48,7 @@ $('copy').addEventListener('click', async () => {
 });
 
 const slides = [
-  ['setup', 'Sign in once by hand', 'Choose Open ERP. Enter your roll number, password and security answer, then Get OTP. Your details are saved, encrypted.'],
+  ['setup', 'Sign in once by hand', 'Choose Open ERP. Enter your roll number, password and security answer, then Get OTP. Your details are saved, encrypted, and the OTP is read from Gmail.'],
   ['otp', 'OTP read from Gmail', 'Keep the Gmail account that gets ERP mail signed in. The extension reads the new OTP from it and fills it in.'],
   ['saved', 'Return in one click', 'Next time, choose Open ERP. The popup shows your roll number and the Gmail account it reads.'],
   ['dashboard', 'Back on your dashboard', 'The extension submits the form and ERP opens your dashboard. This demo uses sample data.'],

@@ -24,10 +24,10 @@
     <h2>What version 2 saves in your browser</h2>
     <p>The extension saves your details after you sign in to ERP once by hand and ERP sends you an OTP. It saves your ERP roll number, password, security questions and answers, and the address of the Gmail account that receives ERP’s OTP mail.</p>
     <p>These details are stored in an AES-GCM encrypted vault in the extension’s local storage. The key is created by the browser, kept in the extension’s own database and cannot be exported. Only the extension’s background worker can open the vault. ERP pages never see your stored details, only the values the extension types into the ERP form.</p>
-    <p>The extension also saves two switches, <b>Sign in automatically</b> and <b>Open in a new tab</b>, and the time of the last automatic OTP request. Nothing is synced, and no visit history or page URL is stored. All of it remains until you remove it, reset the extension or uninstall it.</p>
+    <p>The extension also saves two switches, <b>Sign in automatically</b> and <b>Open in a new tab</b>. Until the browser closes, it keeps in memory the Gmail account and message ID of the last 20 OTP mails it entered, so it never enters one twice, and which tabs have a sign-in that hasn’t finished. Nothing is synced, and no visit history or page URL is stored. The saved details and switches remain until you remove them, reset the extension or uninstall it.</p>
 
     <h2>How version 2 signs you in</h2>
-    <p>On the HTTPS sign-in page at <code>erp.iitkgp.ac.in</code>, the extension fills in your roll number and password, answers the security question ERP shows and selects <b>Get OTP</b>. ERP then emails an OTP. The extension enters that OTP and submits the form. It waits at least 2 minutes between automatic OTP requests.</p>
+    <p>On the HTTPS sign-in page at <code>erp.iitkgp.ac.in</code>, the extension fills in your roll number and password, answers the security question ERP shows and selects <b>Get OTP</b>. ERP then emails an OTP. The extension enters that OTP and submits the form. It does the same when you select <b>Get OTP</b> yourself. If ERP refuses an OTP, the extension doesn’t sign in again by itself in that tab until you ask it to.</p>
     <p>To read the OTP, the extension uses the Gmail session already open in your browser. It requests the Gmail feed of each account signed in to <code>mail.google.com</code>, up to six accounts. Each feed shows the account address and the sender, subject, time and a short preview of up to 20 recent unread messages. The extension uses only messages from <code>erpkgp@adm.iitkgp.ac.in</code> and takes the OTP from their subject or preview. It never opens full messages, marks mail as read, sends mail or changes your mailbox.</p>
     <p>The other entries in a feed are read in memory and discarded. They are never stored or sent anywhere. No Google sign-in prompt, Google API or access token is used. The browser’s own Gmail cookies authenticate each request, and the extension cannot read those cookies.</p>
     <p>If ERP refuses a saved detail, the extension stops and asks you to sign in by hand once. The corrected value is saved when ERP accepts it. A new security question is saved the same way.</p>
@@ -40,8 +40,8 @@
     <ul>
       <li><b>Turn off Sign in automatically</b> in Settings to stop filling in ERP and reading Gmail. Your details stay saved.</li>
       <li><b>Remove saved details</b> deletes the encrypted vault and keeps your switches.</li>
-      <li><b>Reset everything</b> deletes the vault and restores the default switches. Neither action signs you out of ERP or Gmail.</li>
-      <li>On an update of the same installation, version 2 keeps the encrypted vault and the on/off switch. It removes the old Google client and email search settings and any temporary Google access token.</li>
+      <li><b>Reset everything</b> deletes the vault, restores the default switches and clears the OTP mails kept in memory. Neither action signs you out of ERP or Gmail.</li>
+      <li>On an update of the same installation, version 2 keeps the encrypted vault and the on/off switch. It removes the old Google client and email search settings, the last OTP request time and any temporary Google access token.</li>
       <li>If loading settings fails, close older extension pages, reopen the popup and select <b>Retry</b>. Reload open ERP tabs after an update.</li>
     </ul>
     <p>Version 2 no longer uses an earlier Gmail API authorization. To withdraw it, review your <a href="https://myaccount.google.com/connections" rel="noreferrer">Google Account connections</a>. Local cleanup cannot revoke that grant.</p>
