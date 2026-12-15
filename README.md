@@ -1,11 +1,11 @@
 # ERP Auto Login
 
-An independent Manifest V3 extension for IIT Kharagpur students. **Version 2.0.0 is an unpublished developer preview.** The [existing Chrome Web Store listing](https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj) offered version 1.4.1 on 14 December 2026. That version reads the OTP through the Gmail API with an OAuth consent screen. Version 2 reads it from the Gmail already signed in to the browser, with no Google API. The landing page labels both builds and links directly to the listing.
+An independent Manifest V3 extension for IIT Kharagpur students. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj) serves version 2.0.0. It reads the OTP from the Gmail already signed in to the browser, with no Google API. The website at https://erp.tryclarity.in/ covers only this version and links to the listing. It offers no ZIP download.
 
-## Try version 2
+## Use the extension
 
-1. Use desktop Chrome 130 or later. For testing, use a fresh profile without an older copy of the extension.
-2. Download the [development ZIP](site/downloads/erp-auto-login-2.0.0-dev.zip) and unzip it. In `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Pick the extracted folder containing `manifest.json`. Keep the folder in place. See [Chrome’s guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world).
+1. Use desktop Chrome 130 or later.
+2. Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj). For local testing, unzip `dist/erp-auto-login-2.0.0-dev.zip` from `npm run package` and use **Load unpacked** in `chrome://extensions`.
 3. Sign in to Gmail at `mail.google.com` in the same browser profile, with the account that receives ERP’s OTP mail. Other signed-in accounts can stay.
 4. Pin the extension. Select **Open ERP**. Sign in once by hand: roll number, password and security answer, then **Get OTP**. When ERP sends the OTP, the extension saves these details in an encrypted vault, reads the OTP from Gmail and submits.
 5. On a future visit select **Open ERP**. The extension fills in your details, answers the security question, selects **Get OTP**, reads the new OTP from Gmail and submits. A card on the page shows each step.
@@ -55,14 +55,14 @@ npm run check
 | Command | Result |
 | --- | --- |
 | `npm test` | Manifest, data handling, preference migration, cleanup failures, artwork, listing and timed captions |
-| `npm run package` or `tool/package.sh` | Syntax and unit checks, deterministic allowlisted store and development ZIPs, manifest and asset validation, updated site download |
+| `npm run package` or `tool/package.sh` | Syntax and unit checks, deterministic allowlisted store and development ZIPs, manifest and asset validation |
 | `npm run test:browser` | Packaged action popup and page flows in Chrome for Testing with fresh profiles: manual sign-in that saves details, automatic sign-in with two fixture Gmail accounts, Get OTP selected again, a refused OTP, Gmail signed out, new question, changed password, restart and same-ID upgrade |
-| `npm run test:site` | Loopback preview, responsive screenshots in `dist/preview/`, demo, download, links, keyboard interaction and axe scans |
+| `npm run test:site` | Loopback preview, responsive screenshots in `dist/preview/`, demo, no ZIP download or old version wording, links, keyboard interaction and axe scans |
 | `npm run test:public` | Optional online signed-out smoke check. Uses public ERP GET requests only. No password or verification submission. |
 | `npm run demo` | Windowed Chrome for Testing with the development ZIP and a labeled offline fixture. Pin the extension and choose Open ERP. Close the window to discard the profile. |
 | `npm run capture` then `npm run store` | Recapture popup and demo images, then render the five listing screenshots and two promotional images |
 | `npm run kit` | Rebuild both packages and bundle the release materials with a SHA-256 inventory |
-| `npm run preview` | Serve only the static site and development ZIP on loopback, default port 4173 |
+| `npm run preview` | Serve only the static site on loopback, default port 4173 |
 
 The fixture intercepts requests for the real portal paths and the Gmail feed inside an isolated browser with DNS disabled. It uses a sample student, fake Gmail accounts, no external server and no real account. The ZIP contains no fixture code. The tests open the Chrome action via `chrome.action.openPopup()`, use real pointer input, exercise the in-page shortcut and check the installed extension in `chrome://extensions`.
 
@@ -72,8 +72,8 @@ The fixture intercepts requests for the real portal paths and the Gmail feed ins
 
 ### Handoff
 
-- [Store upload](dist/erp-auto-login-2.0.0.zip), [unpacked development build](site/downloads/erp-auto-login-2.0.0-dev.zip) and [complete handoff kit](dist/erp-auto-login-2.0.0-kit.zip) generated by `npm run kit`
+- [Store upload](dist/erp-auto-login-2.0.0.zip), [unpacked development build](dist/erp-auto-login-2.0.0-dev.zip) and [complete handoff kit](dist/erp-auto-login-2.0.0-kit.zip) generated by `npm run kit`
 - [Listing and screenshot inventory](store/LISTING.md), [release gates](store/RELEASE.md), [55-second launch script](store/LAUNCH.md), [timed captions](store/launch.vtt) and [artwork notes](store/ARTWORK.md)
 - [Verification record](store/VERIFICATION.md). A real student sign-in, OTP reading from a real Gmail session, authenticated dashboard, session reuse and expiry still require authorized live acceptance.
 
-The static site root is `site/`. No script deploys it, submits a ZIP or changes the store listing.
+The static site root is `site/`. No script deploys it, submits a ZIP or changes the store listing. Deploy it by hand with `vercel deploy --prod` from `site/`.

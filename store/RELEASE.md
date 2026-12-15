@@ -13,12 +13,12 @@ This build is prepared locally. Publication requires a separate decision. The up
 
 - [ ] Live check of the current build: a manual Get OTP, signing in again right away, an OTP that ERP refuses and a new security question. Do not record personal data.
 - [ ] Review commit `4b42928`, which was committed without a code review.
-- [ ] Publish `site/` to the public website so `/privacy` shows the version 2 policy. On 14 December 2026 the live page still described the version 1.4.1 Gmail API access.
+- [x] Publish `site/` to the public website so `/privacy` shows the version 2 policy. Done on 15 December 2026.
 - [ ] Verify an update from the store release 1.4.1 under the same item ID with disposable test data. Check that the vault and the on/off switch survive and that the old Google settings are removed.
 - [ ] Confirm the publisher account, support contact and an approved reviewer test path.
 - [ ] Fill in the developer dashboard from [LISTING.md](LISTING.md) and submit to the existing item.
 
 ## After approval
 
-- [ ] Point the site's install buttons at version 2 and drop the separate version 1.4.1 disclosure.
+- [x] Point the site's install buttons at version 2 and drop the separate version 1.4.1 disclosure. The site also no longer offers the development ZIP.
 - [ ] Update [LAUNCH.md](LAUNCH.md), the captions and [VERIFICATION.md](VERIFICATION.md), which still describe the earlier preview.

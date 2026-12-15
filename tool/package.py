@@ -62,11 +62,6 @@ def build(dev):
                 refs = re.findall(r"""(?:\bfrom\s+|\bimport\s+|\bsrc=|\bhref=|url\()["']([^"'#]+)["']""", source)
                 for ref in refs:
                     assert str(Path(name).parent / ref) in files, (name, ref)
-    if dev:
-        hosted = Path("site/downloads") / archive.name
-        hosted.parent.mkdir(exist_ok=True)
-        hosted.write_bytes(archive.read_bytes())
-        return hosted
     return archive
 
 

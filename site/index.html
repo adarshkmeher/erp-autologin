@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERP Auto Login for IIT Kharagpur | Get back into your ERP faster</title>
-  <meta name="description" content="Get ERP Auto Login for IIT Kharagpur from the Chrome Web Store, or try the v2 developer preview that reads your ERP OTP from the Gmail signed in to your browser.">
+  <meta name="description" content="Get ERP Auto Login for IIT Kharagpur from the Chrome Web Store. It fills in your ERP details and reads the OTP from the Gmail signed in to your browser.">
   <meta name="google-site-verification" content="8hn98rNK_bPdWRDyS0CVl2rYH5wk4CkasMbyl64itdI">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/favicon.png">
@@ -38,7 +38,7 @@
     <section class="hero" aria-labelledby="promise">
       <div class="wrap hero-layout">
         <div class="hero-copy">
-          <div class="tag"><img src="/assets/chrome.svg" width="19" height="19" alt="">Chrome extension · v2 preview</div>
+          <div class="tag"><img src="/assets/chrome.svg" width="19" height="19" alt="">Chrome extension</div>
           <h1 id="promise">Get back into<br>your ERP <em>faster.</em></h1>
           <p>Sign in to IIT Kharagpur ERP once by hand. Next time, one click fills in your details and the OTP from Gmail.</p>
           <div class="actions">
@@ -46,10 +46,10 @@
               Add to Chrome <svg aria-hidden="true"><use href="/assets/icons.svg#up"/></svg>
             </a>
             <a class="button secondary" href="#demo" data-demo>
-              <svg aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>View v2 demo
+              <svg aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>View demo
             </a>
           </div>
-          <div class="version" id="store-note">Store v1.4.1 uses the Gmail API. <a href="#preview">Try v2 with your signed-in Gmail</a></div>
+          <div class="version" id="store-note">Free on the Chrome Web Store. Reads the OTP from your signed-in Gmail.</div>
         </div>
         <div class="showcase">
           <div class="toolbar" aria-hidden="true">
@@ -85,7 +85,7 @@
     <section class="wrap section how" id="how" aria-labelledby="how-title">
       <span id="demo" aria-hidden="true"></span>
       <div class="section-intro">
-        <p class="eyebrow">How version 2 works</p>
+        <p class="eyebrow">How it works</p>
         <h2 id="how-title">From first sign‑in to <em>next time.</em></h2>
       </div>
       <div class="walkthrough">
@@ -105,7 +105,7 @@
         </ol>
         <figure class="shot-display">
           <img id="step-shot" src="/assets/screens/setup.png" alt="First-time setup in the extension" loading="lazy" width="360" height="434">
-          <figcaption>Extension preview · Sample data</figcaption>
+          <figcaption>Extension popup · Sample data</figcaption>
         </figure>
       </div>
     </section>
@@ -115,14 +115,14 @@
         <div>
           <p class="eyebrow">Supported portals</p>
           <h2 id="portal-title">Built for IIT Kharagpur.</h2>
-          <p>This preview supports one portal. The demo uses sample data. Live sign-in still needs testing with a student account.</p>
+          <p>The extension supports one portal. The demo uses sample data. Live sign-in still needs testing with a student account.</p>
           <a class="portal-link" href="https://erp.iitkgp.ac.in/IIT_ERP3/home.htm" target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true"><use href="/assets/icons.svg#campus"/></svg>erp.iitkgp.ac.in
             <svg aria-hidden="true"><use href="/assets/icons.svg#up"/></svg>
           </a>
         </div>
         <div class="permissions">
-          <h3>What Chrome allows in v2</h3>
+          <h3>What Chrome allows</h3>
           <p><b>Storage</b> keeps your encrypted details and two switches in this browser profile.</p>
           <p><b>Site access</b> lets the extension fill in the ERP sign-in page and read the Gmail feed of the accounts signed in to <code>mail.google.com</code>.</p>
           <a class="text-link" href="/privacy/">Read the privacy policy <svg aria-hidden="true"><use href="/assets/icons.svg#next"/></svg></a>
@@ -134,24 +134,18 @@
       <div>
         <p class="eyebrow">Install guide</p>
         <h2 id="install-title">Install from the Chrome Web Store.</h2>
-        <p id="store-description">The published version, 1.4.1, stores login details and uses the Gmail API to retrieve verification codes. Review its <a href="/privacy/#legacy">privacy details</a> before installing.</p>
+        <p id="store-description">The extension saves your ERP details, encrypted, on your device and reads the OTP from the Gmail signed in to your browser. Review the <a href="/privacy/">privacy policy</a> before installing.</p>
         <a class="button primary store-button" href="https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj" target="_blank" rel="noopener noreferrer" aria-describedby="store-description">
           Add to Chrome <svg aria-hidden="true"><use href="/assets/icons.svg#up"/></svg>
         </a>
       </div>
-      <div id="preview">
-      <h3>Try the v2 developer preview</h3>
-      <p>Version 2.0.0 is unpublished. It needs desktop Chrome 130 or later and a Gmail account signed in to the same profile. Use a separate profile if you have an older version.</p>
-      <a class="button secondary" href="/downloads/erp-auto-login-2.0.0-dev.zip" download>
-        <svg aria-hidden="true"><use href="/assets/icons.svg#download"/></svg>Download ZIP
-      </a>
+      <div id="setup">
+      <h3>Set it up in three steps</h3>
+      <p>You need desktop Chrome 130 or later and the Gmail account that gets ERP mail.</p>
       <ol class="install-steps">
-        <li><div><h3>Unzip the download</h3><p>Keep the extracted folder in a permanent location.</p></div></li>
-        <li><div><h3>Open Chrome Extensions</h3><p>Paste this address in Chrome and turn on <b>Developer mode</b>.</p>
-          <button type="button" id="copy" aria-label="Copy Chrome Extensions address"><code>chrome://extensions</code><svg aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg></button>
-          <span id="copied" role="status"></span>
-        </div></li>
-        <li><div><h3>Choose Load unpacked</h3><p>Select the folder containing <code>manifest.json</code>. Pin ERP Auto Login from the Extensions menu.</p></div></li>
+        <li><div><h3>Add to Chrome</h3><p>Install ERP Auto Login from the Chrome Web Store. Pin it from the Extensions menu.</p></div></li>
+        <li><div><h3>Sign in to Gmail</h3><p>Open <code>mail.google.com</code> in the same Chrome profile with the account that gets ERP’s OTP mail.</p></div></li>
+        <li><div><h3>Sign in to ERP once</h3><p>Select <b>Open ERP</b> and sign in by hand. Next time, one click signs you in.</p></div></li>
       </ol>
       </div>
     </section>
@@ -160,11 +154,7 @@
       <div><p class="eyebrow">FAQ</p><h2 id="faq-title">Common questions</h2></div>
       <div>
         <details>
-          <summary>Which version is in the Chrome Web Store?</summary>
-          <p>The store lists version 1.4.1, which reads the OTP through the Gmail API. The screenshots and demo here show version 2, an <a href="#preview">unpublished preview</a> that reads it from the Gmail signed in to your browser.</p>
-        </details>
-        <details>
-          <summary>Will v2 sign in for me?</summary>
+          <summary>Will it sign in for me?</summary>
           <p>Yes, after you sign in once by hand. It fills in your roll number, password and security answer, reads the OTP from Gmail and submits. When you select Get OTP yourself, it reads that OTP too.</p>
         </details>
         <details>
@@ -174,10 +164,6 @@
         <details>
           <summary>How do I remove my saved details?</summary>
           <p>Open the gear in the popup and choose <b>Remove saved details</b> to keep your switches or <b>Reset everything</b> to clear both. Sign out separately on ERP.</p>
-        </details>
-        <details>
-          <summary>What if I used the older extension?</summary>
-          <p>A same-ID update keeps your encrypted details and drops the Gmail API settings. Remove any unused older copy, and revoke the old Gmail API access in your <a href="https://myaccount.google.com/connections" rel="noreferrer">Google Account</a>.</p>
         </details>
         <details>
           <summary>Why does the extension say unsupported?</summary>

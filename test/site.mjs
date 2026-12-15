@@ -4,7 +4,6 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { preview } from '../tool/preview.mjs';
 import { audit } from './accessibility.mjs';
 
-const { version } = JSON.parse(await readFile('manifest.json', 'utf8'));
 const listing = 'https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj';
 const out = 'dist/preview';
 await mkdir(out, { recursive: true });
@@ -53,9 +52,9 @@ try {
     assert.equal(await cta.getAttribute('target'), '_blank');
     assert.match(await cta.getAttribute('rel'), /noopener/);
     const label = await cta.getAttribute('aria-describedby');
-    assert.match(await page.locator('#' + label).innerText(), /1\.4\.1.*Gmail/);
+    assert.match(await page.locator('#' + label).innerText(), /Gmail/);
   }
-  console.log('PASS both Add to Chrome links target the published item with v1 disclosure');
+  console.log('PASS both Add to Chrome links target the published item with a Gmail note');
   for (const width of [1920, 1440, 1280, 1181, 1024, 960, 820, 781, 768, 540, 430, 390, 375, 320]) {
     await page.setViewportSize({ width, height: width < 770 ? 844 : 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'Overflow at ' + width);
@@ -69,7 +68,7 @@ try {
   console.log('PASS landing page fits 14 widths from 320 to 1920 px');
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 760 : 840 });
-    await page.getByText('View v2 demo').click();
+    await page.getByText('View demo', { exact: true }).click();
     await page.locator('dialog[open]').waitFor();
     await page.locator('#demo-shot').evaluate(img => img.decode());
     await audit(page, 'dialog ' + width);
@@ -129,20 +128,12 @@ try {
   }
   await page.locator('.button.guide').click();
   assert.equal(page.url(), url + '/#install');
-  // Avoid modifying the host's clipboard.
-  await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copiedText = text; }; });
-  await page.locator('#copy').click();
-  assert.equal(await page.evaluate(() => window.copiedText), 'chrome://extensions');
-  const name = `erp-auto-login-${version}-dev.zip`;
-  assert.equal(await page.locator('a[download]').count(), 1);
-  for (const link of await page.locator('a[download]').all()) {
-    const downloading = page.waitForEvent('download');
-    await link.click();
-    const file = await downloading;
-    assert.equal(file.suggestedFilename(), name);
-    assert.deepEqual(await readFile(await file.path()), await readFile('dist/' + name));
+  assert.equal(await page.locator('a[download], a[href$=".zip"]').count(), 0);
+  for (const path of ['/', '/privacy/', '/terms/']) {
+    await page.goto(url + path);
+    assert.doesNotMatch(await page.locator('body').innerText(), /1\.4\.1|developer preview|unpublished|Gmail API/i, path);
   }
-  console.log('PASS mobile menu, setup screenshots, FAQ, address copy and byte-identical ZIP downloads');
+  console.log('PASS mobile menu, setup screenshots, FAQ, no ZIP downloads and no old version wording');
   for (const path of ['privacy', 'terms']) {
     await page.goto(url + '/' + path + '/');
     await checkLinks(page);

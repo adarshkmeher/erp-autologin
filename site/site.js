@@ -36,17 +36,6 @@ for (const step of steps) {
   });
 }
 
-$('copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('copy').querySelector('code').textContent);
-    $('copied').textContent = 'Copied';
-  } catch {
-    const selection = getSelection();
-    selection.selectAllChildren($('copy').querySelector('code'));
-    $('copied').textContent = 'Use Ctrl+C or ⌘C to copy';
-  }
-});
-
 const slides = [
   ['setup', 'Sign in once by hand', 'Choose Open ERP. Enter your roll number, password and security answer, then Get OTP. Your details are saved, encrypted, and the OTP is read from Gmail.'],
   ['otp', 'OTP read from Gmail', 'Keep the Gmail account that gets ERP mail signed in. The extension reads the new OTP from it and fills it in.'],

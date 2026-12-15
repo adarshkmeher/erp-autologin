@@ -6,14 +6,14 @@ const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8'
 const manifest = JSON.parse(read('manifest.json'));
 const listing = read('store/LISTING.md');
 
-test('listing matches the manifest, public item and development install path', () => {
+test('listing matches the manifest, public item and store-only install path', () => {
   const home = read('site/index.html');
   const item = 'https://chromewebstore.google.com/detail/iit-kgp-erp-auto-login/pgchpimfhjnpjmdpkpknedbceilhcblj';
   assert.ok(listing.includes('**Name**\n\n' + manifest.name + '\n'));
   assert.ok(listing.includes('**Summary**\n\n' + manifest.description + '\n'));
   assert.ok(listing.includes(manifest.version));
   assert.ok(listing.includes(item) && home.includes(item));
-  assert.ok(home.includes('/downloads/erp-auto-login-' + manifest.version + '-dev.zip'));
+  assert.ok(!home.includes('.zip') && !home.includes('1.4.1'));
   assert.ok(read('store/RELEASE.md').includes('dist/erp-auto-login-' + manifest.version + '.zip'));
 });
 

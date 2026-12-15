@@ -53,7 +53,7 @@ Version 1.4 asked for host access to `erp.iitkgp.ac.in` and `gmail.googleapis.co
 - **Screenshots** The five 1280 × 800 images under Assets, in order.
 - **Small promo tile** [promo-small-440x280.png](promo-small-440x280.png). **Marquee** [promo-marquee-1400x560.png](promo-marquee-1400x560.png).
 - **Video** None. [LAUNCH.md](LAUNCH.md) still describes the earlier preview.
-- **Homepage URL** `https://erp.tryclarity.in/`, once version 2 of the site is published there. **Support URL** A support channel the publisher controls.
+- **Homepage URL** `https://erp.tryclarity.in/`, which shows version 2 since 15 December 2026. **Support URL** A support channel the publisher controls.
 - **Mature content** Off.
 
 ### Privacy practices
@@ -96,7 +96,7 @@ Content script on erp.iitkgp.ac.in (sign-in, session-expiry and two dashboard pa
 
 Tick all three certifications: no sale or transfer of user data to third parties outside the approved use cases, no use or transfer unrelated to the single purpose, and no use for creditworthiness or lending. They are true for this build.
 
-**Privacy policy URL** `https://erp.tryclarity.in/privacy/`, only after `site/` is published there. On 14 December 2026 that address still showed the version 1.4.1 policy for Gmail API access, which doesn't match this build.
+**Privacy policy URL** `https://erp.tryclarity.in/privacy/`, which shows the version 2 policy since 15 December 2026.
 
 ### Distribution
 

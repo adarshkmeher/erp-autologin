@@ -34,7 +34,7 @@ Both archives have 14 entries, a root Manifest V3 manifest, Chrome 130 minimum, 
 | File | SHA-256 |
 | --- | --- |
 | [Store upload](../dist/erp-auto-login-2.0.0.zip) | `8f5eea9fc151fb2d8263798c208c75018aab41b9ec6795235f1afaaf13f64931` |
-| [Development ZIP](../site/downloads/erp-auto-login-2.0.0-dev.zip) | `d613c1696de97e2cefba6370c00e45ac0421f35e4ae178938bff9a2f9b1762a5` |
+| [Development ZIP](../dist/erp-auto-login-2.0.0-dev.zip) | `d613c1696de97e2cefba6370c00e45ac0421f35e4ae178938bff9a2f9b1762a5` |
 
 Run from the source repository after installing development dependencies and Playwright Chromium.
 

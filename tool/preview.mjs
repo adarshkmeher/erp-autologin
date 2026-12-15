@@ -20,7 +20,7 @@ export async function preview(port = 0) {
           || path.split('/').some(part => part.startsWith('.')) || path.includes('//')) throw new Error();
       const file = !path || path.endsWith('/') ? path + 'index.html' : extname(path) ? path : path + '/index.html';
       const type = types[extname(file)];
-      if (!type || !/^(?:index\.html|(?:privacy|terms)\/index\.html|site\.js|style\.css|(?:logo|favicon)\.png|assets\/.+|downloads\/erp-auto-login-\d+\.\d+\.\d+-dev\.zip)$/.test(file)) {
+      if (!type || !/^(?:index\.html|(?:privacy|terms)\/index\.html|site\.js|style\.css|(?:logo|favicon)\.png|assets\/.+)$/.test(file)) {
         throw new Error();
       }
       const contents = await readFile(new URL(file, root));
