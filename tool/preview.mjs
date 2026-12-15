@@ -9,7 +9,7 @@ const { headers } = JSON.parse(await readFile(new URL('vercel.json', root), 'utf
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 
 export async function preview(port = 0) {
@@ -20,12 +20,11 @@ export async function preview(port = 0) {
           || path.split('/').some(part => part.startsWith('.')) || path.includes('//')) throw new Error();
       const file = !path || path.endsWith('/') ? path + 'index.html' : extname(path) ? path : path + '/index.html';
       const type = types[extname(file)];
-      if (!type || !/^(?:index\.html|(?:privacy|terms)\/index\.html|site\.js|style\.css|(?:logo|favicon)\.png|assets\/.+)$/.test(file)) {
+      if (!type || !/^(?:index\.html|(?:privacy|terms)\/index\.html|site\.js|style\.css|(?:logo|favicon)\.png|robots\.txt|sitemap\.xml|assets\/.+)$/.test(file)) {
         throw new Error();
       }
       const contents = await readFile(new URL(file, root));
       for (const { key, value } of headers[0].headers) response.setHeader(key, value);
-      if (file.endsWith('.zip')) response.setHeader('Content-Disposition', 'attachment');
       response.writeHead(200, { 'Content-Type': type, 'Content-Length': contents.length, 'Cache-Control': 'no-store' });
       response.end(contents);
     } catch {

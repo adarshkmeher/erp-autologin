@@ -328,7 +328,8 @@ dialog::backdrop { background: #07183388; backdrop-filter: blur(5px); }
 @media (max-width: 540px) {
   .nav { gap: 10px; }
   .nav img { width: 30px; }
-  .wordmark { font-size: 17px; letter-spacing: -.72px; }
+  .wordmark { font-size: 16px; letter-spacing: -.6px; }
+  .nav .wordmark { white-space: normal; line-height: 1.1; max-width: 11em; }
   .button.guide { padding: 7px 12px; font-size: 12.5px; }
   .guide svg { display: none; }
   .hero-layout { padding-top: 39px; gap: 37px; }

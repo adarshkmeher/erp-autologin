@@ -133,7 +133,18 @@ try {
     await page.goto(url + path);
     assert.doesNotMatch(await page.locator('body').innerText(), /1\.4\.1|developer preview|unpublished|Gmail API/i, path);
   }
-  console.log('PASS mobile menu, setup screenshots, FAQ, no ZIP downloads and no old version wording');
+  for (const path of ['/', '/privacy/', '/terms/']) {
+    await page.goto(url + path);
+    assert.match(await page.title(), /IIT KGP ERP Auto Login/, path);
+    assert.match(await page.locator('.wordmark').first().innerText(), /IIT KGP ERP Auto Login/, path);
+    const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
+    assert.equal(canonical, 'https://erp.tryclarity.in' + path.replace(/(.)\/$/, '$1'), path);
+  }
+  const robots = await (await fetch(url + '/robots.txt')).text();
+  assert.match(robots, /Allow: \/\n[\s\S]*Sitemap: https:\/\/erp\.tryclarity\.in\/sitemap\.xml/);
+  const sitemap = await (await fetch(url + '/sitemap.xml')).text();
+  for (const loc of ['/', '/privacy', '/terms']) assert.ok(sitemap.includes('<loc>https://erp.tryclarity.in' + loc + '</loc>'), loc);
+  console.log('PASS mobile menu, setup screenshots, FAQ, no ZIP downloads or old version wording, IIT KGP name, canonical URLs, robots and sitemap');
   for (const path of ['privacy', 'terms']) {
     await page.goto(url + '/' + path + '/');
     await checkLinks(page);
